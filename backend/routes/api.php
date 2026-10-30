@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\DepartmentController;
@@ -32,8 +33,24 @@ Route::post('/register', [RegistrationController::class, 'store'])->middleware('
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'approved'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/user', [AuthController::class, 'me']);
+
+    Route::prefix('admin')->middleware(['role:super_admin', 'throttle:60,1'])->group(function () {
+        Route::get('/registrations', [AdminUserController::class, 'index']);
+        Route::get('/registrations/{id}', [AdminUserController::class, 'show'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::get('/users/{id}/id-card', [AdminUserController::class, 'idCard'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::post('/users/{id}/approve', [AdminUserController::class, 'approve'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::post('/users/{id}/reject', [AdminUserController::class, 'reject'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::post('/users/{id}/suspend', [AdminUserController::class, 'suspend'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::post('/users/{id}/reactivate', [AdminUserController::class, 'reactivate'])
+            ->where('id', '[0-9a-fA-F]{24}');
+    });
 });
