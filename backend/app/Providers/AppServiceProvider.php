@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\CloudinaryIdCardStorage;
+use App\Services\IdCardStorage;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(IdCardStorage::class, CloudinaryIdCardStorage::class);
     }
 
     /**
@@ -28,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
                 : '';
 
             return Limit::perMinute(5)->by($email.'|'.$request->ip());
+        });
+
+        RateLimiter::for('registration', function (Request $request): Limit {
+            return Limit::perHour(5)->by($request->ip());
         });
     }
 }
