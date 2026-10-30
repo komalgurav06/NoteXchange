@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -11,7 +11,7 @@ Route::get('/health', function () {
         DB::connection('mongodb')->ping();
         DB::connection('mongodb')->getDatabase()->command(['ping' => 1]);
         $connected = true;
-    } catch (\Throwable) {
+    } catch (Throwable) {
         $connected = false;
     }
 
@@ -24,6 +24,10 @@ Route::get('/health', function () {
     ], $connected ? 200 : 503);
 });
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/user', [AuthController::class, 'me']);
+});
