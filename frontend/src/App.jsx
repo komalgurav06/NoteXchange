@@ -3,12 +3,19 @@ import RedirectIfAuthenticated from './components/RedirectIfAuthenticated'
 import RequireAuth from './components/RequireAuth'
 import RequireRole from './components/RequireRole'
 import AdminLayout from './layouts/AdminLayout'
+import AppLayout from './layouts/AppLayout'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Register from './pages/Register'
 import Registrations from './pages/admin/Registrations'
+import Subjects from './pages/admin/Subjects'
+import EditNote from './pages/notes/EditNote'
+import MyNotes from './pages/notes/MyNotes'
+import NoteDetail from './pages/notes/NoteDetail'
+import NotesFeed from './pages/notes/NotesFeed'
+import UploadNote from './pages/notes/UploadNote'
 
 export default function App() {
   return (
@@ -30,14 +37,22 @@ export default function App() {
         }
         path="/login"
       />
+
       <Route
         element={
           <RequireAuth>
-            <Dashboard />
+            <AppLayout />
           </RequireAuth>
         }
-        path="/dashboard"
-      />
+      >
+        <Route element={<Dashboard />} path="/dashboard" />
+        <Route element={<NotesFeed />} path="/notes" />
+        <Route element={<UploadNote />} path="/notes/new" />
+        <Route element={<NoteDetail />} path="/notes/:id" />
+        <Route element={<EditNote />} path="/notes/:id/edit" />
+        <Route element={<MyNotes />} path="/my-notes" />
+      </Route>
+
       <Route
         element={
           <RequireRole role="super_admin">
@@ -48,7 +63,9 @@ export default function App() {
       >
         <Route element={<Navigate replace to="/admin/registrations" />} index />
         <Route element={<Registrations />} path="registrations" />
+        <Route element={<Subjects />} path="subjects" />
       </Route>
+
       <Route element={<NotFound />} path="*" />
     </Routes>
   )

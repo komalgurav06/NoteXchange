@@ -17,16 +17,33 @@ const DEFAULT_ERROR_MESSAGES = {
 }
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, errors = null, retryAfter = null } = {}) {
+  constructor(message, { status = 0, errors = null, retryAfter = null, data = null } = {}) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.errors = errors
     this.retryAfter = retryAfter
+    this.data = data
   }
 
   fieldError(field) {
     return this.errors?.[field]?.[0] ?? ''
+  }
+}
+
+function notifyAuthFailure(path, error) {
+  if (typeof window === 'undefined' || path.startsWith('/api/login')) {
+    return
+  }
+
+  if (error.status === 401) {
+    window.dispatchEvent(new CustomEvent('notexchange:auth-lost'))
+  } else if (error.status === 403 && /not approved/i.test(error.message)) {
+    window.dispatchEvent(
+      new CustomEvent('notexchange:account-suspended', {
+        detail: { message: error.message },
+      }),
+    )
   }
 }
 
@@ -113,6 +130,7 @@ async function toApiError(response) {
     status: response.status,
     errors,
     retryAfter: response.headers.get('Retry-After'),
+    data,
   })
 }
 
@@ -172,7 +190,9 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw await toApiError(response)
+    const error = await toApiError(response)
+    notifyAuthFailure(path, error)
+    throw error
   }
 
   if (response.status === 204) {

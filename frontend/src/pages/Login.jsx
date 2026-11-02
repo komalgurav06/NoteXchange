@@ -17,7 +17,7 @@ function fieldClass(hasError) {
 }
 
 export default function Login() {
-  const { login } = useAuth()
+  const { login, authNotice } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -189,6 +189,15 @@ export default function Login() {
             </p>
 
             <form className="mt-7" noValidate onSubmit={handleSubmit}>
+              {authNotice && (
+                <div
+                  className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800"
+                  role="alert"
+                >
+                  {authNotice}
+                </div>
+              )}
+
               {errorMessage && (
                 <div
                   className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"

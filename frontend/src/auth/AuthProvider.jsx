@@ -5,6 +5,30 @@ import { AuthContext } from './AuthContext'
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [authNotice, setAuthNotice] = useState('')
+
+  const clearAuthNotice = useCallback(() => {
+    setAuthNotice('')
+  }, [])
+
+  useEffect(() => {
+    function handleAuthLost() {
+      setUser(null)
+    }
+
+    function handleAccountSuspended(event) {
+      setUser(null)
+      setAuthNotice(event.detail?.message || 'Your account is not active.')
+    }
+
+    window.addEventListener('notexchange:auth-lost', handleAuthLost)
+    window.addEventListener('notexchange:account-suspended', handleAccountSuspended)
+
+    return () => {
+      window.removeEventListener('notexchange:auth-lost', handleAuthLost)
+      window.removeEventListener('notexchange:account-suspended', handleAccountSuspended)
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -37,6 +61,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const response = await loginRequest(email, password)
     setUser(response.user)
+    setAuthNotice('')
 
     return response.user
   }, [])
@@ -50,14 +75,15 @@ export function AuthProvider({ children }) {
       failed = true
     } finally {
       setUser(null)
+      setAuthNotice('')
     }
 
     return !failed
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, login, logout }),
-    [user, loading, login, logout],
+    () => ({ user, loading, login, logout, authNotice, clearAuthNotice }),
+    [user, loading, login, logout, authNotice, clearAuthNotice],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

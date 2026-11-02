@@ -58,12 +58,30 @@ export default function AdminLayout() {
             >
               Registrations
             </NavLink>
-            <Link
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-              to="/"
+            <NavLink
+              className={({ isActive }) =>
+                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                }`
+              }
+              to="/admin/subjects"
             >
-              Home
-            </Link>
+              Subjects
+            </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                }`
+              }
+              to="/notes"
+            >
+              Notes
+            </NavLink>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -79,7 +97,7 @@ export default function AdminLayout() {
               onClick={handleLogout}
               type="button"
             >
-              {loggingOut ? 'Logging out...' : 'Log out'}
+              {loggingOut ? 'Logging out...' : 'Logout'}
             </button>
           </div>
         </div>
