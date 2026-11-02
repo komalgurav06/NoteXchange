@@ -56,7 +56,7 @@ _id, code (string, unique, e.g. BCA, BCOM), name, is_active (bool, default true)
 _id, department_id (ObjectId), number (int), label (string), is_active, sort_order, created_by, created_at, updated_at. Unique: (department_id, number).
 
 ### subjects
-_id, department_id, semester_id, code (string), name, description (optional), is_active, created_by, created_at, updated_at. Unique: (department_id, semester_id, code).
+_id, department_id, semester_id, code (string), name, description (optional), is_active, created_by, suggested_by (ObjectId, optional, null for admin-created), suggestion_status (string, optional, null for admin-created; pending/approved/rejected otherwise), created_at, updated_at. Unique: (department_id, semester_id, code). Index: { suggestion_status: 1, created_at: -1 }. A suggested subject is created with is_active=false. Pending and rejected suggestions are not returned by GET /api/subjects and cannot be used for uploads.
 
 ### settings
 _id, key (string, unique), value (mixed), group (optional), description (optional), updated_by (optional), created_at, updated_at. Examples: points rules, upload size limit, allowed MIME types.

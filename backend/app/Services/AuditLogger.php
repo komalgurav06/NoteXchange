@@ -18,6 +18,8 @@ class AuditLogger
         'name',
         'description',
         'is_active',
+        'suggested_by',
+        'suggestion_status',
     ];
 
     /**

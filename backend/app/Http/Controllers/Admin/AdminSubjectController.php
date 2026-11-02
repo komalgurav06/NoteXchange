@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Subject\ApproveSubjectRequest;
+use App\Http\Requests\Subject\RejectSubjectRequest;
 use App\Http\Requests\Subject\StoreSubjectRequest;
 use App\Http\Requests\Subject\UpdateSubjectRequest;
 use App\Http\Resources\AdminSubjectResource;
+use App\Models\Notification;
 use App\Models\Subject;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +24,7 @@ class AdminSubjectController extends Controller
             'department_id' => ['nullable', 'string', 'regex:/^[a-f0-9]{24}$/i'],
             'semester_id' => ['nullable', 'string', 'regex:/^[a-f0-9]{24}$/i'],
             'is_active' => ['nullable', 'string', Rule::in(['0', '1'])],
+            'suggestion_status' => ['nullable', 'string', Rule::in(['pending', 'approved', 'rejected'])],
             'q' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
@@ -37,6 +41,10 @@ class AdminSubjectController extends Controller
             ->when(
                 isset($validated['is_active']),
                 fn ($query) => $query->where('is_active', $validated['is_active'] === '1'),
+            )
+            ->when(
+                isset($validated['suggestion_status']),
+                fn ($query) => $query->where('suggestion_status', $validated['suggestion_status']),
             )
             ->when(
                 isset($validated['q']) && trim($validated['q']) !== '',
@@ -74,6 +82,8 @@ class AdminSubjectController extends Controller
         ]);
         $subject->forceFill([
             'created_by' => new ObjectId((string) $request->user()->getKey()),
+            'suggested_by' => null,
+            'suggestion_status' => null,
         ]);
         $subject->save();
 
@@ -119,5 +129,135 @@ class AdminSubjectController extends Controller
         return response()->json([
             'data' => (new AdminSubjectResource($subject))->resolve($request),
         ]);
+    }
+
+    public function approve(ApproveSubjectRequest $request, string $id, AuditLogger $audit): JsonResponse
+    {
+        $subject = Subject::whereKey(new ObjectId($id))->first();
+
+        abort_if($subject === null, 404, 'Subject not found.');
+
+        if ($subject->suggestion_status !== 'pending') {
+            return $this->conflict('The subject suggestion is not pending.');
+        }
+
+        $validated = $request->validated();
+        $name = $validated['name'] ?? $subject->name;
+        $code = $validated['code'];
+        $before = [
+            'code' => $subject->code,
+            'name' => $subject->name,
+            'is_active' => $subject->is_active,
+            'suggested_by' => $subject->suggested_by,
+            'suggestion_status' => $subject->suggestion_status,
+        ];
+
+        $updated = Subject::whereKey(new ObjectId($id))
+            ->where('suggestion_status', 'pending')
+            ->update([
+                'name' => $name,
+                'code' => $code,
+                'is_active' => true,
+                'suggestion_status' => 'approved',
+            ]);
+
+        if ($updated === 0) {
+            return $this->conflict('The subject suggestion is not pending.');
+        }
+
+        $subject->refresh();
+
+        $audit->record($request->user(), 'master_data_changed', 'subject', $id, $before, [
+            'code' => $subject->code,
+            'name' => $subject->name,
+            'is_active' => $subject->is_active,
+            'suggested_by' => $subject->suggested_by,
+            'suggestion_status' => $subject->suggestion_status,
+        ]);
+
+        if ($subject->suggested_by !== null) {
+            Notification::create([
+                'user_id' => new ObjectId((string) $subject->suggested_by),
+                'type' => 'subject_approved',
+                'title' => 'Subject suggestion approved',
+                'body' => 'Your subject suggestion "'.$subject->name.'" has been approved.',
+                'data' => [
+                    'subject_id' => (string) $subject->id,
+                    'name' => $subject->name,
+                    'code' => $subject->code,
+                    'status' => 'approved',
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'data' => (new AdminSubjectResource($subject))->resolve($request),
+        ]);
+    }
+
+    public function reject(RejectSubjectRequest $request, string $id, AuditLogger $audit): JsonResponse
+    {
+        $subject = Subject::whereKey(new ObjectId($id))->first();
+
+        abort_if($subject === null, 404, 'Subject not found.');
+
+        if ($subject->suggestion_status !== 'pending') {
+            return $this->conflict('The subject suggestion is not pending.');
+        }
+
+        $reason = (string) $request->validated('reason');
+        $before = [
+            'code' => $subject->code,
+            'name' => $subject->name,
+            'is_active' => $subject->is_active,
+            'suggested_by' => $subject->suggested_by,
+            'suggestion_status' => $subject->suggestion_status,
+        ];
+
+        $updated = Subject::whereKey(new ObjectId($id))
+            ->where('suggestion_status', 'pending')
+            ->update([
+                'is_active' => false,
+                'suggestion_status' => 'rejected',
+            ]);
+
+        if ($updated === 0) {
+            return $this->conflict('The subject suggestion is not pending.');
+        }
+
+        $subject->refresh();
+
+        $audit->record($request->user(), 'master_data_changed', 'subject', $id, $before, [
+            'code' => $subject->code,
+            'name' => $subject->name,
+            'is_active' => $subject->is_active,
+            'suggested_by' => $subject->suggested_by,
+            'suggestion_status' => $subject->suggestion_status,
+            'reason' => $reason,
+        ]);
+
+        if ($subject->suggested_by !== null) {
+            Notification::create([
+                'user_id' => new ObjectId((string) $subject->suggested_by),
+                'type' => 'subject_rejected',
+                'title' => 'Subject suggestion rejected',
+                'body' => 'Your subject suggestion "'.$subject->name.'" was rejected. Reason: '.$reason,
+                'data' => [
+                    'subject_id' => (string) $subject->id,
+                    'name' => $subject->name,
+                    'status' => 'rejected',
+                    'reason' => $reason,
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'data' => (new AdminSubjectResource($subject))->resolve($request),
+        ]);
+    }
+
+    private function conflict(string $message): JsonResponse
+    {
+        return response()->json(['message' => $message], 409);
     }
 }

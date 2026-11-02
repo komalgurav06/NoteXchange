@@ -20,6 +20,8 @@ class Notification extends Model
         'note_hidden',
         'note_restored',
         'user_suspended',
+        'subject_approved',
+        'subject_rejected',
     ];
 
     protected $fillable = [

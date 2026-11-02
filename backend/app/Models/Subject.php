@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\NullableObjectId;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use MongoDB\Laravel\Eloquent\Casts\ObjectId;
 use MongoDB\Laravel\Eloquent\Model;
@@ -28,6 +29,8 @@ class Subject extends Model
             'semester_id' => ObjectId::class,
             'is_active' => 'boolean',
             'created_by' => ObjectId::class,
+            'suggested_by' => NullableObjectId::class,
+            'suggestion_status' => 'string',
         ];
     }
 

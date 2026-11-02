@@ -42,6 +42,7 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
     Route::get('/user', [AuthController::class, 'me']);
 
     Route::get('/subjects', [SubjectController::class, 'index']);
+    Route::post('/subjects/suggest', [SubjectController::class, 'suggest'])->middleware('throttle:subject-suggest');
 
     Route::middleware('throttle:60,1')->group(function () {
         Route::get('/my/notes', [NoteController::class, 'myNotes']);
@@ -65,6 +66,10 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
     Route::prefix('admin')->middleware(['role:super_admin', 'throttle:60,1'])->group(function () {
         Route::get('/subjects', [AdminSubjectController::class, 'index']);
         Route::post('/subjects', [AdminSubjectController::class, 'store']);
+        Route::post('/subjects/{id}/approve', [AdminSubjectController::class, 'approve'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::post('/subjects/{id}/reject', [AdminSubjectController::class, 'reject'])
+            ->where('id', '[0-9a-fA-F]{24}');
         Route::patch('/subjects/{id}', [AdminSubjectController::class, 'update'])
             ->where('id', '[0-9a-fA-F]{24}');
 

@@ -2,7 +2,6 @@
 
 namespace Tests\Support;
 
-use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Note;
 use App\Models\Semester;
@@ -197,9 +196,11 @@ trait InteractsWithNotes
     {
         Note::where('file_path', 'like', 'notes/fake-%')->delete();
 
+        DB::connection('mongodb')->table('notifications')->delete();
         DB::connection('mongodb')->table('audit_logs')->delete();
 
         Subject::where('code', 'like', 'NTEST%')->delete();
+        Subject::where('code', 'like', 'SUGG-%')->delete();
         User::where('email', 'like', 'note-test-%')->delete();
         Semester::where('label', 'like', 'Note Test%')->delete();
         Department::where('code', 'like', 'NTEST%')->delete();

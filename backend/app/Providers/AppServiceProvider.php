@@ -44,5 +44,11 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perHour(20)->by('note-upload|'.$key);
         });
+
+        RateLimiter::for('subject-suggest', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perDay(5)->by('subject-suggest|'.$key);
+        });
     }
 }
