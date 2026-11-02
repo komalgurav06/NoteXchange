@@ -218,6 +218,8 @@ class RegistrationTest extends TestCase
 
     public function test_registration_is_rate_limited_to_five_requests_per_hour_per_ip(): void
     {
+        config(['services.registrations_per_hour' => 5]);
+
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->post('/api/register', [], ['Accept' => 'application/json'])
                 ->assertStatus(422);

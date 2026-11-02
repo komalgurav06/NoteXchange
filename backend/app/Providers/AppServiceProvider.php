@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Services\CloudinaryIdCardStorage;
 use App\Services\IdCardStorage;
+use App\Services\LocalNoteStorage;
+use App\Services\NoteStorage;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -17,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(IdCardStorage::class, CloudinaryIdCardStorage::class);
+        $this->app->bind(NoteStorage::class, LocalNoteStorage::class);
     }
 
     /**
@@ -33,7 +36,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('registration', function (Request $request): Limit {
-            return Limit::perHour(5)->by($request->ip());
+            return Limit::perHour((int) config('services.registrations_per_hour'))->by($request->ip());
+        });
+
+        RateLimiter::for('note-upload', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perHour(20)->by('note-upload|'.$key);
         });
     }
 }

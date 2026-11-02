@@ -35,4 +35,6 @@ return [
         ],
     ],
 
+    'registrations_per_hour' => (int) env('REGISTRATIONS_PER_HOUR_PER_IP', 60),
+
 ];

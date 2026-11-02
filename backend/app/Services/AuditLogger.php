@@ -14,6 +14,10 @@ class AuditLogger
         'reason',
         'rejection_reason',
         'suspension_reason',
+        'code',
+        'name',
+        'description',
+        'is_active',
     ];
 
     /**
