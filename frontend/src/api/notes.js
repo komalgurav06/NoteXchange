@@ -95,3 +95,57 @@ export function deleteNote(id) {
     method: 'DELETE',
   })
 }
+
+export function updateNoteRating(id, value) {
+  return apiRequest(`/api/notes/${encodeURIComponent(id)}/rating`, {
+    method: 'PUT',
+    body: { value },
+  })
+}
+
+export function removeNoteRating(id) {
+  return apiRequest(`/api/notes/${encodeURIComponent(id)}/rating`, {
+    method: 'DELETE',
+  })
+}
+
+export function fetchNoteComments(id, params = {}) {
+  const searchParams = new URLSearchParams()
+
+  const { signal, ...rest } = params || {}
+
+  for (const [key, value] of Object.entries(rest)) {
+    if (value === undefined || value === null || value === '') {
+      continue
+    }
+
+    searchParams.append(key, String(value))
+  }
+
+  const query = searchParams.toString()
+
+  return apiRequest(
+    `/api/notes/${encodeURIComponent(id)}/comments${query ? `?${query}` : ''}`,
+    { signal },
+  )
+}
+
+export function createNoteComment(id, body) {
+  return apiRequest(`/api/notes/${encodeURIComponent(id)}/comments`, {
+    method: 'POST',
+    body,
+  })
+}
+
+export function updateComment(id, body) {
+  return apiRequest(`/api/comments/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body,
+  })
+}
+
+export function deleteComment(id) {
+  return apiRequest(`/api/comments/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+}

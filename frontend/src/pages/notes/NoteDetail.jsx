@@ -10,6 +10,8 @@ import {
 import Alert from '../../components/Alert'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import StarRating from '../../components/StarRating'
+import NoteRating from '../../components/notes/NoteRating'
+import NoteComments from '../../components/notes/NoteComments'
 import PdfPreview from '../../components/notes/PdfPreview'
 import { useAuth } from '../../auth/useAuth'
 import { messageForError } from '../../utils/errors'
@@ -359,6 +361,43 @@ export default function NoteDetail() {
               <PdfPreview noteId={note.id} />
             </div>
           </section>
+
+          <div className="mt-6">
+            <NoteRating
+              note={note}
+              user={user}
+              onUpdate={(data) => {
+                if (!data) return
+                setNote((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        my_rating: data.my_rating,
+                        rating_count: data.rating_count,
+                        rating_average: data.rating_average,
+                      }
+                    : prev,
+                )
+              }}
+            />
+          </div>
+
+          <div className="mt-6">
+            <NoteComments
+              note={note}
+              user={user}
+              onCountChange={(delta) => {
+                setNote((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        comment_count: Math.max(0, Number(prev.comment_count ?? 0) + delta),
+                      }
+                    : prev,
+                )
+              }}
+            />
+          </div>
         </div>
 
         <aside className="space-y-6">
