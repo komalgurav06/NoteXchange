@@ -50,5 +50,14 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perDay(5)->by('subject-suggest|'.$key);
         });
+
+        RateLimiter::for('comment-create', function (Request $request): array {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return [
+                Limit::perMinute((int) config('services.comments_per_minute'))->by('comment-create-minute|'.$key),
+                Limit::perDay((int) config('services.comments_per_day'))->by('comment-create-day|'.$key),
+            ];
+        });
     }
 }

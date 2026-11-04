@@ -4,8 +4,10 @@ use App\Http\Controllers\Admin\AdminSubjectController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\RegistrationController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\RatingController;
 use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -57,9 +59,22 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
             ->where('id', '[0-9a-fA-F]{24}');
         Route::get('/notes/{id}/download', [NoteController::class, 'download'])
             ->where('id', '[0-9a-fA-F]{24}');
+        Route::put('/notes/{id}/rating', [RatingController::class, 'update'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::delete('/notes/{id}/rating', [RatingController::class, 'destroy'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::get('/notes/{id}/comments', [CommentController::class, 'index'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::post('/notes/{id}/comments', [CommentController::class, 'store'])
+            ->middleware('throttle:comment-create')
+            ->where('id', '[0-9a-fA-F]{24}');
         Route::patch('/notes/{id}', [NoteController::class, 'update'])
             ->where('id', '[0-9a-fA-F]{24}');
         Route::delete('/notes/{id}', [NoteController::class, 'destroy'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::patch('/comments/{id}', [CommentController::class, 'update'])
+            ->where('id', '[0-9a-fA-F]{24}');
+        Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
             ->where('id', '[0-9a-fA-F]{24}');
     });
 

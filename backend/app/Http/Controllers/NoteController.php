@@ -7,6 +7,7 @@ use App\Http\Requests\Note\StoreNoteRequest;
 use App\Http\Requests\Note\UpdateNoteRequest;
 use App\Http\Resources\NoteResource;
 use App\Models\Note;
+use App\Models\Rating;
 use App\Models\Subject;
 use App\Models\User;
 use App\Services\AuditLogger;
@@ -183,6 +184,13 @@ class NoteController extends Controller
             $counts = $this->copiesCountFor([(string) $note->id]);
             $note->setAttribute('copies_count', $counts[(string) $note->id] ?? 0);
         }
+
+        $rating = Rating::where('note_id', new ObjectId((string) $note->id))
+            ->where('user_id', new ObjectId((string) $request->user()->getKey()))
+            ->where('status', 'active')
+            ->first();
+
+        $note->setAttribute('my_rating', $rating === null ? null : (int) $rating->value);
 
         return response()->json([
             'data' => (new NoteResource($note))->resolve($request),

@@ -194,6 +194,8 @@ trait InteractsWithNotes
 
     protected function cleanupNoteTestData(): void
     {
+        DB::connection('mongodb')->table('ratings')->delete();
+        DB::connection('mongodb')->table('comments')->delete();
         Note::where('file_path', 'like', 'notes/fake-%')->delete();
 
         DB::connection('mongodb')->table('notifications')->delete();

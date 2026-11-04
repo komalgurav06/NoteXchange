@@ -64,6 +64,11 @@ class NoteResource extends JsonResource
             $data['copies_count'] = (int) $copiesCount;
         }
 
+        if (array_key_exists('my_rating', $this->resource->getAttributes())) {
+            $myRating = $this->resource->getAttribute('my_rating');
+            $data['my_rating'] = $myRating === null ? null : (int) $myRating;
+        }
+
         return $data;
     }
 }

@@ -37,4 +37,8 @@ return [
 
     'registrations_per_hour' => (int) env('REGISTRATIONS_PER_HOUR_PER_IP', 60),
 
+    'comments_per_minute' => (int) env('COMMENTS_PER_MINUTE_PER_USER', 10),
+
+    'comments_per_day' => (int) env('COMMENTS_PER_DAY_PER_USER', 100),
+
 ];
