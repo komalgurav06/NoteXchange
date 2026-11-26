@@ -103,3 +103,5 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
             ->where('id', '[0-9a-fA-F]{24}');
     });
 });
+
+require __DIR__.'/requests_add.php';

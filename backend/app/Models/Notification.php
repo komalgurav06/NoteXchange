@@ -15,6 +15,7 @@ class Notification extends Model
         'registration_approved',
         'registration_rejected',
         'request_fulfilled',
+        'request_removed',
         'comment_reply',
         'report_resolved',
         'note_hidden',

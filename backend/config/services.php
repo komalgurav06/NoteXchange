@@ -41,4 +41,6 @@ return [
 
     'comments_per_day' => (int) env('COMMENTS_PER_DAY_PER_USER', 100),
 
+    'requests_per_day' => (int) env('REQUESTS_PER_DAY_PER_USER', 5),
+
 ];

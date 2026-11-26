@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\RemoveRequestRequest;
+use App\Http\Resources\Request\NoteRequestResource;
+use App\Models\NoteRequest;
+use App\Models\Notification;
+use App\Services\AuditLogger;
+use Illuminate\Http\JsonResponse;
+use MongoDB\BSON\ObjectId;
+
+class NoteRequestController extends Controller
+{
+    public function remove(RemoveRequestRequest $request, string $id, AuditLogger $audit): JsonResponse
+    {
+        $user = $request->user();
+        if (! $user || ($user->role ?? null) !== 'super_admin') {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        try {
+            $objId = new ObjectId($id);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'Not Found'], 404);
+        }
+
+        $noteRequest = NoteRequest::find($objId);
+        if (! $noteRequest) {
+            return response()->json(['message' => 'Not Found'], 404);
+        }
+        if (($noteRequest->status ?? null) === 'removed') {
+            return response()->json(['message' => 'Conflict'], 409);
+        }
+
+        $before = [
+            'status' => $noteRequest->status ?? null,
+        ];
+
+        $noteRequest->status = 'removed';
+        $noteRequest->removed_by = new ObjectId((string) $user->id);
+        $noteRequest->removal_reason = (string) $request->reason;
+        $noteRequest->save();
+
+        $audit->record($user, 'request_removed', 'request', $objId, $before, ['status' => 'removed'], $request);
+
+        if (! empty($noteRequest->requester_id)) {
+            Notification::create([
+                'user_id' => new ObjectId((string) $noteRequest->requester_id),
+                'type' => 'request_removed',
+                'title' => 'Request removed',
+                'body' => 'Your note request has been removed.',
+                'data' => [
+                    'request_id' => (string) $objId,
+                ],
+                'dedupe_key' => 'request_removed:'.(string) $objId.':'.time(),
+            ]);
+        }
+
+        $noteRequest->loadMissing(['requester', 'fulfilledNote']);
+
+        return response()->json(['data' => new NoteRequestResource($noteRequest)], 200);
+    }
+}
