@@ -8,12 +8,14 @@ const studentLinks = [
   { to: '/notes', label: 'Notes', end: true },
   { to: '/notes/new', label: 'Upload' },
   { to: '/my-notes', label: 'My notes' },
+  { to: '/requests', label: 'Requests', end: true },
 ]
 
 const adminLinks = [
   { to: '/admin/registrations', label: 'Registrations' },
   { to: '/admin/subjects', label: 'Subjects' },
   { to: '/notes', label: 'Notes', end: true },
+  { to: '/requests', label: 'Requests', end: true },
 ]
 
 function navClass({ isActive }) {

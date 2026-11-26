@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchNotes } from '../api/notes'
+import { fetchRequests } from '../api/requests'
 import { useAuth } from '../auth/useAuth'
 import Alert from '../components/Alert'
 import NoteCard from '../components/notes/NoteCard'
 import NoteSkeleton from '../components/notes/NoteSkeleton'
+import RequestCard from '../components/requests/RequestCard'
+import RequestSkeleton from '../components/requests/RequestSkeleton'
 import { messageForError } from '../utils/errors'
 import { departmentLabel, semesterLabel } from '../utils/format'
 import { primaryButtonClass, secondaryButtonClass } from '../utils/styles'
@@ -47,6 +50,19 @@ const quickActions = [
       </>
     ),
   },
+  {
+    to: '/requests',
+    label: 'Request notes',
+    description: 'Ask classmates for notes you cannot find yet.',
+    icon: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+        <path d="M11 8v6" />
+        <path d="M8 11h6" />
+      </>
+    ),
+  },
 ]
 
 export default function Dashboard() {
@@ -54,6 +70,9 @@ export default function Dashboard() {
   const [notes, setNotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [requests, setRequests] = useState([])
+  const [requestsLoading, setRequestsLoading] = useState(true)
+  const [requestsError, setRequestsError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -77,6 +96,37 @@ export default function Dashboard() {
       .finally(() => {
         if (active) {
           setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [reloadKey])
+
+  useEffect(() => {
+    let active = true
+
+    setRequestsLoading(true)
+    setRequestsError('')
+
+    fetchRequests({ limit: 5, sort: 'upvotes', status: 'open' })
+      .then((response) => {
+        if (active) {
+          setRequests((response?.data ?? []).slice(0, 5))
+        }
+      })
+      .catch((loadError) => {
+        if (active) {
+          setRequests([])
+          setRequestsError(
+            messageForError(loadError, 'Popular requests could not be loaded.'),
+          )
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setRequestsLoading(false)
         }
       })
 
@@ -149,7 +199,7 @@ export default function Dashboard() {
         <h2 className="text-lg font-bold text-slate-950" id="quick-actions">
           Quick actions
         </h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-3">
+        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {quickActions.map((action) => (
             <Link
               className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
@@ -177,6 +227,72 @@ export default function Dashboard() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="popular-requests" className="mt-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-slate-950" id="popular-requests">
+              Popular requests
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              The most upvoted open requests right now.
+            </p>
+          </div>
+          <Link className={secondaryButtonClass} to="/requests">
+            View all requests
+          </Link>
+        </div>
+
+        {requestsError && (
+          <div className="mt-4">
+            <Alert variant="error">{requestsError}</Alert>
+            <button
+              className={`${secondaryButtonClass} mt-3`}
+              onClick={() => setReloadKey((value) => value + 1)}
+              type="button"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
+        {requestsLoading ? (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <RequestSkeleton key={index} />
+            ))}
+          </div>
+        ) : !requestsError && requests.length === 0 ? (
+          <div className="mt-4 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+            <h3 className="text-lg font-bold text-slate-950">No open requests yet</h3>
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
+              Ask your classmates for the notes you need.
+            </p>
+            <Link className={`${primaryButtonClass} mt-5`} to="/requests">
+              Request notes
+            </Link>
+          </div>
+        ) : (
+          !requestsError && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {requests.map((request) => (
+                <RequestCard
+                  key={request.id}
+                  onRefresh={() => setReloadKey((value) => value + 1)}
+                  onUpdate={(updates) =>
+                    setRequests((current) =>
+                      current.map((item) =>
+                        item.id === updates.id ? { ...item, ...updates } : item,
+                      ),
+                    )
+                  }
+                  request={request}
+                />
+              ))}
+            </div>
+          )
+        )}
       </section>
 
       <section aria-labelledby="latest-notes" className="mt-8">

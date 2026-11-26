@@ -83,6 +83,18 @@ export default function AdminLayout() {
             >
               Notes
             </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                }`
+              }
+              to="/requests"
+            >
+              Requests
+            </NavLink>
           </nav>
 
           <div className="flex items-center gap-2">

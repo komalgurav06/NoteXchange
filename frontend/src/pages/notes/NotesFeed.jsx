@@ -283,6 +283,30 @@ export default function NotesFeed() {
     setSearchParams(new URLSearchParams())
   }
 
+  const requestSearch = useMemo(() => {
+    const params = new URLSearchParams()
+
+    if (filters.q) {
+      params.set('q', filters.q)
+    }
+
+    if (filters.department_id) {
+      params.set('department_id', filters.department_id)
+    }
+
+    if (filters.semester_id) {
+      params.set('semester_id', filters.semester_id)
+    }
+
+    if (filters.subject_id) {
+      params.set('subject_id', filters.subject_id)
+    }
+
+    const query = params.toString()
+
+    return query ? `/requests?${query}` : '/requests'
+  }, [filters.department_id, filters.q, filters.semester_id, filters.subject_id])
+
   return (
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -526,6 +550,15 @@ export default function NotesFeed() {
             <h2 className="mt-4 text-lg font-bold text-slate-950">No notes found</h2>
             <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
               Try removing a filter or searching for a different subject.
+            </p>
+            <p className="mt-5 text-sm font-semibold text-slate-700">
+              Can't find what you need?{' '}
+              <Link
+                className="font-semibold text-indigo-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                to={requestSearch}
+              >
+                Request these notes
+              </Link>
             </p>
             {chips.length > 0 && (
               <button

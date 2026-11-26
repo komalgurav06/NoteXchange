@@ -12,6 +12,8 @@ import Register from './pages/Register'
 import Registrations from './pages/admin/Registrations'
 import Subjects from './pages/admin/Subjects'
 import EditNote from './pages/notes/EditNote'
+import RequestDetail from './pages/requests/RequestDetail'
+import RequestsBoard from './pages/requests/RequestsBoard'
 import MyNotes from './pages/notes/MyNotes'
 import NoteDetail from './pages/notes/NoteDetail'
 import NotesFeed from './pages/notes/NotesFeed'
@@ -51,6 +53,8 @@ export default function App() {
         <Route element={<NoteDetail />} path="/notes/:id" />
         <Route element={<EditNote />} path="/notes/:id/edit" />
         <Route element={<MyNotes />} path="/my-notes" />
+        <Route element={<RequestsBoard />} path="/requests" />
+        <Route element={<RequestDetail />} path="/requests/:id" />
       </Route>
 
       <Route
