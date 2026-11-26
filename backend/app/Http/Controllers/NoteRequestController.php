@@ -19,9 +19,11 @@ use MongoDB\BSON\ObjectId;
 
 class NoteRequestController extends Controller
 {
+    private const REQUEST_RELATIONS = ['requester', 'fulfilledNote', 'department', 'semester', 'subject'];
+
     public function index(IndexRequest $request): JsonResponse
     {
-        $query = NoteRequest::with(['requester', 'fulfilledNote']);
+        $query = NoteRequest::with(self::REQUEST_RELATIONS);
 
         if (! $this->isPrivileged($request)) {
             $query->where('status', '!=', 'removed');
@@ -103,7 +105,7 @@ class NoteRequestController extends Controller
     public function my(IndexRequest $request): JsonResponse
     {
         $user = $request->user();
-        $query = NoteRequest::with(['requester', 'fulfilledNote'])
+        $query = NoteRequest::with(self::REQUEST_RELATIONS)
             ->where('requester_id', new ObjectId((string) $user->id));
 
         if (! $this->isPrivileged($request)) {
@@ -180,7 +182,7 @@ class NoteRequestController extends Controller
             ]);
         }
 
-        $query = NoteRequest::with(['requester', 'fulfilledNote'])
+        $query = NoteRequest::with(self::REQUEST_RELATIONS)
             ->whereIn('_id', $requestIds);
 
         if (! $this->isPrivileged($request)) {
@@ -233,7 +235,7 @@ class NoteRequestController extends Controller
         if (($req->status ?? null) === 'removed' && ! $this->isPrivileged($request)) {
             return response()->json(['message' => 'Not Found'], 404);
         }
-        $req->loadMissing(['requester', 'fulfilledNote']);
+        $req->loadMissing(self::REQUEST_RELATIONS);
         $user = $request->user();
         if ($user) {
             $upvoted = RequestUpvote::where('request_id', $objId)->where('user_id', new ObjectId((string) $user->id))->exists();
@@ -280,10 +282,12 @@ class NoteRequestController extends Controller
         }
         RateLimiter::hit($key, 86400);
 
+        $description = $request->input('description');
+
         $noteRequest = new NoteRequest;
         $noteRequest->topic = $topic;
         $noteRequest->topic_normalized = $normalizedTopic;
-        $noteRequest->description = (string) $request->description;
+        $noteRequest->description = is_string($description) && $description !== '' ? $description : null;
         $noteRequest->requester_id = new ObjectId((string) $user->id);
         $noteRequest->department_id = new ObjectId((string) $subject->department_id);
         $noteRequest->semester_id = new ObjectId((string) $subject->semester_id);
@@ -291,7 +295,7 @@ class NoteRequestController extends Controller
         $noteRequest->status = 'open';
         $noteRequest->upvote_count = 0;
         $noteRequest->save();
-        $noteRequest->loadMissing(['requester', 'fulfilledNote']);
+        $noteRequest->loadMissing(self::REQUEST_RELATIONS);
 
         return response()->json(['data' => new NoteRequestResource($noteRequest)], 201);
     }
@@ -333,7 +337,7 @@ class NoteRequestController extends Controller
 
         $noteRequest = NoteRequest::find($objId);
 
-        $noteRequest->loadMissing(['requester', 'fulfilledNote']);
+        $noteRequest->loadMissing(self::REQUEST_RELATIONS);
 
         if ($user) {
             $upvoted = RequestUpvote::where('request_id', $objId)->where('user_id', $userId)->exists();
@@ -374,7 +378,7 @@ class NoteRequestController extends Controller
             return response()->json(['message' => 'Not Found'], 404);
         }
 
-        $noteRequest->loadMissing(['requester', 'fulfilledNote']);
+        $noteRequest->loadMissing(self::REQUEST_RELATIONS);
 
         if ($user) {
             $upvoted = RequestUpvote::where('request_id', $objId)->where('user_id', $userId)->exists();
@@ -456,7 +460,7 @@ class NoteRequestController extends Controller
             ]);
         }
 
-        $noteRequest->loadMissing(['requester', 'fulfilledNote']);
+        $noteRequest->loadMissing(self::REQUEST_RELATIONS);
 
         // Points for fulfilling belong to later phase and are NOT awarded now.
         if ($request->user()) {
@@ -489,7 +493,7 @@ class NoteRequestController extends Controller
         $noteRequest->status = 'closed';
         $noteRequest->closed_at = Carbon::now();
         $noteRequest->save();
-        $noteRequest->loadMissing(['requester', 'fulfilledNote']);
+        $noteRequest->loadMissing(self::REQUEST_RELATIONS);
 
         return response()->json(['data' => new NoteRequestResource($noteRequest)], 200);
     }

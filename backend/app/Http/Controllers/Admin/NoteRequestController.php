@@ -13,6 +13,8 @@ use MongoDB\BSON\ObjectId;
 
 class NoteRequestController extends Controller
 {
+    private const REQUEST_RELATIONS = ['requester', 'fulfilledNote', 'department', 'semester', 'subject'];
+
     public function remove(RemoveRequestRequest $request, string $id, AuditLogger $audit): JsonResponse
     {
         $user = $request->user();
@@ -58,7 +60,7 @@ class NoteRequestController extends Controller
             ]);
         }
 
-        $noteRequest->loadMissing(['requester', 'fulfilledNote']);
+        $noteRequest->loadMissing(self::REQUEST_RELATIONS);
 
         return response()->json(['data' => new NoteRequestResource($noteRequest)], 200);
     }

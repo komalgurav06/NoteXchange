@@ -99,7 +99,15 @@ class NoteRequestTest extends TestCase
 
         foreach ([
             '@example.com',
+            'requester_id',
+            'department_id',
+            'semester_id',
+            'subject_id',
             'topic_normalized',
+            'fulfilled_note_id',
+            'fulfilled_by',
+            'closed_at',
+            'updated_at',
             'removal_reason',
             'removed_by',
             'file_path',
@@ -113,6 +121,192 @@ class NoteRequestTest extends TestCase
         ] as $forbidden) {
             $this->assertStringNotContainsString($forbidden, $content);
         }
+    }
+
+    private function assertNestedRequestTaxonomy(array $row, $department, $semester, $subject): void
+    {
+        $this->assertSame([
+            'id' => (string) $department->id,
+            'code' => $department->code,
+            'name' => $department->name,
+        ], $row['department']);
+        $this->assertSame([
+            'id' => (string) $semester->id,
+            'number' => $semester->number,
+            'label' => $semester->label,
+        ], $row['semester']);
+        $this->assertSame([
+            'id' => (string) $subject->id,
+            'code' => $subject->code,
+            'name' => $subject->name,
+        ], $row['subject']);
+    }
+
+    public function test_create_request_without_description_stores_null(): void
+    {
+        $department = $this->createNoteDepartment();
+        $semester = $this->createNoteSemester($department);
+        $subject = $this->createNoteSubject($department, $semester);
+        $user = $this->createNoteUser();
+        $this->clearStoreLimit($user);
+
+        $missing = $this->actAsNoteUser($user)
+            ->post('/api/requests', [
+                'topic' => 'Need NREQ without description',
+                'subject_id' => (string) $subject->id,
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(201);
+
+        $this->assertNull($missing->json('data.description'));
+
+        $blank = $this->actAsNoteUser($user)
+            ->post('/api/requests', [
+                'topic' => 'Need NREQ blank description',
+                'description' => " \t\n ",
+                'subject_id' => (string) $subject->id,
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(201);
+
+        $this->assertNull($blank->json('data.description'));
+        $this->assertSame(2, NoteRequest::count());
+        $this->assertSame([null, null], NoteRequest::orderBy('created_at')->pluck('description')->all());
+    }
+
+    public function test_create_request_rejects_long_or_control_character_description(): void
+    {
+        $department = $this->createNoteDepartment();
+        $semester = $this->createNoteSemester($department);
+        $subject = $this->createNoteSubject($department, $semester);
+        $user = $this->createNoteUser();
+
+        foreach ([
+            str_repeat('b', 501),
+            "Description with \x01 control char",
+            "Description with\nnewline",
+        ] as $description) {
+            $this->actAsNoteUser($user)
+                ->post('/api/requests', [
+                    'topic' => 'Need NREQ invalid description',
+                    'description' => $description,
+                    'subject_id' => (string) $subject->id,
+                ], ['Accept' => 'application/json'])
+                ->assertStatus(422);
+        }
+
+        $this->assertSame(0, NoteRequest::count());
+    }
+
+    public function test_safe_resource_shape_and_is_mine_across_read_endpoints(): void
+    {
+        $department = $this->createNoteDepartment();
+        $semester = $this->createNoteSemester($department);
+        $subject = $this->createNoteSubject($department, $semester);
+        $voter = $this->createNoteUser();
+        $requester = $this->createNoteUser();
+
+        $own = $this->createRequestRecord($voter, $subject, [
+            'topic' => 'NREQ shape own request',
+        ]);
+        $other = $this->createRequestRecord($requester, $subject, [
+            'topic' => 'NREQ shape other request',
+        ]);
+
+        $this->actAsNoteUser($voter)
+            ->putJson('/api/requests/'.(string) $other->_id.'/upvote')
+            ->assertOk();
+
+        $list = $this->actAsNoteUser($voter)->getJson('/api/requests')->assertOk();
+        $rows = collect($list->json('data'))->keyBy('id');
+
+        $this->assertTrue($rows[(string) $own->_id]['is_mine']);
+        $this->assertFalse($rows[(string) $other->_id]['is_mine']);
+        $this->assertFalse($rows[(string) $own->_id]['my_upvoted']);
+        $this->assertTrue($rows[(string) $other->_id]['my_upvoted']);
+        $this->assertSame([
+            'id' => (string) $voter->id,
+            'name' => $voter->name,
+        ], $rows[(string) $own->_id]['requester']);
+
+        foreach ([$own, $other] as $noteRequest) {
+            $this->assertNestedRequestTaxonomy($rows[(string) $noteRequest->_id], $department, $semester, $subject);
+        }
+
+        $show = $this->actAsNoteUser($voter)
+            ->getJson('/api/requests/'.(string) $own->_id)
+            ->assertOk();
+        $this->assertTrue($show->json('data.is_mine'));
+        $this->assertNestedRequestTaxonomy($show->json('data'), $department, $semester, $subject);
+
+        $my = $this->actAsNoteUser($voter)->getJson('/api/requests/my')->assertOk();
+        $this->assertTrue($my->json('data.0.is_mine'));
+        $this->assertNestedRequestTaxonomy($my->json('data.0'), $department, $semester, $subject);
+
+        $myUpvoted = $this->actAsNoteUser($voter)->getJson('/api/requests/my-upvoted')->assertOk();
+        $this->assertFalse($myUpvoted->json('data.0.is_mine'));
+        $this->assertTrue($myUpvoted->json('data.0.my_upvoted'));
+        $this->assertNestedRequestTaxonomy($myUpvoted->json('data.0'), $department, $semester, $subject);
+
+        foreach ([$list, $show, $my, $myUpvoted] as $response) {
+            $this->assertSafeRequestPayload($response);
+        }
+    }
+
+    public function test_inactive_subject_still_appears_on_existing_request(): void
+    {
+        $department = $this->createNoteDepartment();
+        $semester = $this->createNoteSemester($department);
+        $subject = $this->createNoteSubject($department, $semester, false);
+        $requester = $this->createNoteUser();
+        $viewer = $this->createNoteUser();
+        $noteRequest = $this->createRequestRecord($requester, $subject, [
+            'topic' => 'NREQ inactive subject request',
+        ]);
+
+        $show = $this->actAsNoteUser($viewer)
+            ->getJson('/api/requests/'.(string) $noteRequest->_id)
+            ->assertOk();
+        $this->assertNestedRequestTaxonomy($show->json('data'), $department, $semester, $subject);
+
+        $list = $this->actAsNoteUser($viewer)->getJson('/api/requests')->assertOk();
+        $row = collect($list->json('data'))->firstWhere('id', (string) $noteRequest->_id);
+        $this->assertNotNull($row);
+        $this->assertNestedRequestTaxonomy($row, $department, $semester, $subject);
+    }
+
+    public function test_request_payload_contains_only_safe_fields(): void
+    {
+        $department = $this->createNoteDepartment();
+        $semester = $this->createNoteSemester($department);
+        $subject = $this->createNoteSubject($department, $semester);
+        $requester = $this->createNoteUser();
+        $viewer = $this->createNoteUser();
+        $noteRequest = $this->createRequestRecord($requester, $subject, [
+            'topic' => 'NREQ exact safe fields',
+        ]);
+
+        $response = $this->actAsNoteUser($viewer)
+            ->getJson('/api/requests/'.(string) $noteRequest->_id)
+            ->assertOk();
+
+        $keys = array_keys($response->json('data'));
+        sort($keys);
+
+        $this->assertSame([
+            'created_at',
+            'department',
+            'description',
+            'fulfilled_at',
+            'id',
+            'is_mine',
+            'my_upvoted',
+            'requester',
+            'semester',
+            'status',
+            'subject',
+            'topic',
+            'upvote_count',
+        ], $keys);
+        $this->assertSafeRequestPayload($response);
     }
 
     public function test_admin_remove_requires_super_admin(): void
@@ -141,12 +335,13 @@ class NoteRequestTest extends TestCase
 
         $admin = $this->createNoteUser('super_admin');
 
-        $this->actAsNoteUser($admin)
+        $response = $this->actAsNoteUser($admin)
             ->deleteJson($url, $reason)
             ->assertStatus(200)
             ->assertJsonPath('data.status', 'removed')
-            ->assertJsonPath('data.removed_by', (string) $admin->id)
             ->assertJsonPath('data.removal_reason', $reason['reason']);
+
+        $this->assertArrayNotHasKey('removed_by', $response->json('data'));
 
         $stored = NoteRequest::find($noteRequest->_id);
         $this->assertSame('removed', $stored->status);
@@ -226,9 +421,7 @@ class NoteRequestTest extends TestCase
             ['topic' => str_repeat('a', 201), 'description' => $validDescription],
             ['topic' => '   ', 'description' => $validDescription],
             ['topic' => "Need NTEST control\x01 topic", 'description' => $validDescription],
-            ['topic' => $validTopic, 'description' => 'short'],
-            ['topic' => $validTopic, 'description' => str_repeat('b', 2001)],
-            ['topic' => $validTopic, 'description' => '   '],
+            ['topic' => $validTopic, 'description' => str_repeat('b', 501)],
             ['topic' => $validTopic, 'description' => "Description with \x01 control char"],
         ];
 
@@ -699,11 +892,11 @@ class NoteRequestTest extends TestCase
             ->postJson($url, ['note_id' => (string) $note->id])
             ->assertOk()
             ->assertJsonPath('data.status', 'fulfilled')
-            ->assertJsonPath('data.fulfilled_note_id', (string) $note->id)
-            ->assertJsonPath('data.fulfilled_by', (string) $fulfiller->id)
             ->assertJsonPath('data.fulfilled_note.id', (string) $note->id)
             ->assertJsonPath('data.fulfilled_note.title', 'NREQ fulfilling note');
 
+        $this->assertArrayNotHasKey('fulfilled_note_id', $response->json('data'));
+        $this->assertArrayNotHasKey('fulfilled_by', $response->json('data'));
         $this->assertNotNull($response->json('data.fulfilled_at'));
 
         $stored = NoteRequest::find($noteRequest->_id);
@@ -817,7 +1010,7 @@ class NoteRequestTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'closed');
 
-        $this->assertNotNull($response->json('data.closed_at'));
+        $this->assertArrayNotHasKey('closed_at', $response->json('data'));
         $this->assertSame('closed', NoteRequest::find($noteRequest->_id)->status);
 
         $this->actAsNoteUser($other)
@@ -857,12 +1050,13 @@ class NoteRequestTest extends TestCase
         }
 
         $reason = 'Off topic and spammy request';
-        $this->actAsNoteUser($admin)
+        $response = $this->actAsNoteUser($admin)
             ->deleteJson($url, ['reason' => $reason])
             ->assertOk()
             ->assertJsonPath('data.status', 'removed')
-            ->assertJsonPath('data.removed_by', (string) $admin->id)
             ->assertJsonPath('data.removal_reason', $reason);
+
+        $this->assertArrayNotHasKey('removed_by', $response->json('data'));
 
         $stored = NoteRequest::find($noteRequest->_id);
         $this->assertSame('removed', $stored->status);

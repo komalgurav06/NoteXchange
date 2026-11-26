@@ -21,7 +21,7 @@ class StoreRequest extends FormRequest
     {
         return [
             'topic' => ['required', 'string', 'min:3', 'max:200'],
-            'description' => ['required', 'string', 'min:10', 'max:2000'],
+            'description' => ['nullable', 'string', 'max:500'],
             'department_id' => ['nullable', 'string', 'regex:/^[a-f0-9]{24}$/i'],
             'semester_id' => ['nullable', 'string', 'regex:/^[a-f0-9]{24}$/i'],
             'subject_id' => ['required', 'string', 'regex:/^[a-f0-9]{24}$/i'],
@@ -57,9 +57,20 @@ class StoreRequest extends FormRequest
         $normalized = [];
 
         foreach (['topic', 'description'] as $field) {
-            if (is_string($this->input($field))) {
-                $normalized[$field] = preg_replace('/\s+/u', ' ', trim($this->input($field))) ?? '';
+            $value = $this->input($field);
+
+            if (! is_string($value)) {
+                continue;
             }
+
+            if ($field === 'description') {
+                $trimmed = trim($value);
+                $normalized[$field] = $trimmed === '' ? null : $trimmed;
+
+                continue;
+            }
+
+            $normalized[$field] = preg_replace('/\s+/u', ' ', trim($value)) ?? '';
         }
 
         $this->merge($normalized);
