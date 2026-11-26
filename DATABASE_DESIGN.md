@@ -107,7 +107,7 @@ _id, request_id, user_id, created_at. Unique: (request_id, user_id).
 
 ### notifications
 _id, user_id, type, title, body, data (object, optional), read_at (null means unread), dedupe_key (optional), created_at, updated_at.
-Types: registration_approved, registration_rejected, request_fulfilled, comment_reply, report_resolved, note_hidden, note_restored, user_suspended.
+Types: registration_approved, registration_rejected, request_fulfilled, request_removed, comment_reply, report_resolved, note_hidden, note_restored, user_suspended, subject_approved, subject_rejected.
 
 ### reports
 _id, reporter_id, target_type (note, comment), target_id, target_owner_id (optional), reason (duplicate, irrelevant, misleading, inappropriate, spam, other), details (optional), status (pending, under_review, resolved, dismissed), resolution (none, no_action, content_hidden, content_removed, user_warned, user_suspended), resolution_note, handled_by, handled_at, created_at, updated_at. Only notes and comments can be reported.

@@ -48,16 +48,20 @@ class NoteRequestController extends Controller
         $audit->record($user, 'request_removed', 'request', $objId, $before, ['status' => 'removed'], $request);
 
         if (! empty($noteRequest->requester_id)) {
-            Notification::create([
-                'user_id' => new ObjectId((string) $noteRequest->requester_id),
-                'type' => 'request_removed',
-                'title' => 'Request removed',
-                'body' => 'Your note request has been removed.',
-                'data' => [
-                    'request_id' => (string) $objId,
+            $dedupeKey = 'request_removed:'.(string) $objId;
+
+            Notification::updateOrCreate(
+                ['dedupe_key' => $dedupeKey],
+                [
+                    'user_id' => new ObjectId((string) $noteRequest->requester_id),
+                    'type' => 'request_removed',
+                    'title' => 'Request removed',
+                    'body' => 'Your note request has been removed.',
+                    'data' => [
+                        'request_id' => (string) $objId,
+                    ],
                 ],
-                'dedupe_key' => 'request_removed:'.(string) $objId.':'.time(),
-            ]);
+            );
         }
 
         $noteRequest->loadMissing(self::REQUEST_RELATIONS);

@@ -172,7 +172,7 @@ class AdminUserController extends Controller
             'type' => 'registration_rejected',
             'title' => 'Registration rejected',
             'body' => 'Your registration was rejected. Reason: '.$reason,
-            'data' => ['status' => 'rejected', 'reason' => $reason],
+            'data' => ['status' => 'rejected'],
         ]);
 
         return response()->json([
@@ -222,7 +222,7 @@ class AdminUserController extends Controller
             'type' => 'user_suspended',
             'title' => 'Account suspended',
             'body' => 'Your account has been suspended. Reason: '.$reason,
-            'data' => ['status' => 'suspended', 'reason' => $reason],
+            'data' => ['status' => 'suspended'],
         ]);
 
         return response()->json([

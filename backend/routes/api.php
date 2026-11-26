@@ -105,3 +105,4 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
 });
 
 require __DIR__.'/requests_add.php';
+require __DIR__.'/notifications_add.php';

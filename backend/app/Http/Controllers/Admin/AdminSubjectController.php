@@ -183,8 +183,6 @@ class AdminSubjectController extends Controller
                 'body' => 'Your subject suggestion "'.$subject->name.'" has been approved.',
                 'data' => [
                     'subject_id' => (string) $subject->id,
-                    'name' => $subject->name,
-                    'code' => $subject->code,
                     'status' => 'approved',
                 ],
             ]);
@@ -244,9 +242,7 @@ class AdminSubjectController extends Controller
                 'body' => 'Your subject suggestion "'.$subject->name.'" was rejected. Reason: '.$reason,
                 'data' => [
                     'subject_id' => (string) $subject->id,
-                    'name' => $subject->name,
                     'status' => 'rejected',
-                    'reason' => $reason,
                 ],
             ]);
         }
