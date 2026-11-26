@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { landingPathFor } from '../auth/landing'
 import { useAuth } from '../auth/useAuth'
+import ThemeToggle from '../components/ThemeToggle'
 
 function BrandMark() {
   return (
@@ -44,6 +45,7 @@ export default function PublicHeader() {
         </Link>
 
         <nav aria-label="Main navigation" className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           {user ? (
             <>
               <Link

@@ -9,6 +9,28 @@
       content="NoteXchange is a college-only notes platform for Vimal Tormal Poddar BCA & Commerce College students."
     />
     <meta name="theme-color" content="#4f46e5" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('nx-theme')
+          var preference =
+            saved === 'light' || saved === 'dark' || saved === 'system'
+              ? saved
+              : 'system'
+          var isDark =
+            preference === 'dark' ||
+            (preference === 'system' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+          var root = document.documentElement
+          root.classList.toggle('dark', isDark)
+          root.style.colorScheme = isDark ? 'dark' : 'light'
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) {
+            meta.setAttribute('content', isDark ? '#0f172a' : '#4f46e5')
+          }
+        } catch {}
+      })()
+    </script>
     <title>NoteXchange | College notes for verified students</title>
   </head>
   <body>

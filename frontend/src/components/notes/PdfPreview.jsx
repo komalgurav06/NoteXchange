@@ -75,7 +75,7 @@ export default function PdfPreview({ noteId }) {
   return (
     <div>
       <iframe
-        className="h-[65vh] min-h-80 w-full rounded-2xl border border-slate-200 bg-white"
+        className="nx-keep-white h-[65vh] min-h-80 w-full rounded-2xl border border-slate-200 bg-white"
         src={state.url}
         title="PDF preview"
       />

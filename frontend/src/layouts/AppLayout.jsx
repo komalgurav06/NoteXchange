@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { landingPathFor } from '../auth/landing'
 import { useAuth } from '../auth/useAuth'
+import ThemeToggle from '../components/ThemeToggle'
 
 const studentLinks = [
   { to: '/notes', label: 'Notes', end: true },
@@ -79,6 +80,7 @@ export default function AppLayout() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <span className="hidden max-w-36 truncate text-sm font-semibold text-slate-700 sm:block">
               {user?.name}
             </span>

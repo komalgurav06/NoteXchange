@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import ThemeToggle from '../components/ThemeToggle'
 
 export default function AdminLayout() {
   const { user, logout } = useAuth()
@@ -85,6 +86,7 @@ export default function AdminLayout() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <div className="hidden text-right sm:block">
               <p className="text-xs font-medium text-slate-500">Signed in as</p>
               <p className="max-w-40 truncate text-sm font-semibold text-slate-900">
