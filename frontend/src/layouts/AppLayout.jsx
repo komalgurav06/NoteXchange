@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { landingPathFor } from '../auth/landing'
 import { useAuth } from '../auth/useAuth'
+import NotificationBell from '../components/notifications/NotificationBell'
 import ThemeToggle from '../components/ThemeToggle'
 
 const studentLinks = [
@@ -9,6 +10,7 @@ const studentLinks = [
   { to: '/notes/new', label: 'Upload' },
   { to: '/my-notes', label: 'My notes' },
   { to: '/requests', label: 'Requests', end: true },
+  { to: '/notifications', label: 'Notifications', end: true },
 ]
 
 const adminLinks = [
@@ -16,6 +18,7 @@ const adminLinks = [
   { to: '/admin/subjects', label: 'Subjects' },
   { to: '/notes', label: 'Notes', end: true },
   { to: '/requests', label: 'Requests', end: true },
+  { to: '/notifications', label: 'Notifications', end: true },
 ]
 
 function navClass({ isActive }) {
@@ -82,6 +85,7 @@ export default function AppLayout() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <ThemeToggle />
             <span className="hidden max-w-36 truncate text-sm font-semibold text-slate-700 sm:block">
               {user?.name}

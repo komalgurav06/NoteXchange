@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import NotificationBell from '../components/notifications/NotificationBell'
 import ThemeToggle from '../components/ThemeToggle'
 
 export default function AdminLayout() {
@@ -95,9 +96,22 @@ export default function AdminLayout() {
             >
               Requests
             </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                }`
+              }
+              to="/notifications"
+            >
+              Notifications
+            </NavLink>
           </nav>
 
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <ThemeToggle />
             <div className="hidden text-right sm:block">
               <p className="text-xs font-medium text-slate-500">Signed in as</p>
