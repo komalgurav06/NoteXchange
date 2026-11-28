@@ -4,8 +4,10 @@ use App\Http\Controllers\Admin\AdminSubjectController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\RegistrationController;
+use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\SubjectController;
@@ -76,6 +78,12 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
             ->where('id', '[0-9a-fA-F]{24}');
         Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
             ->where('id', '[0-9a-fA-F]{24}');
+    });
+
+    Route::middleware('throttle:'.config('points.leaderboard.throttle_per_minute').',1')->group(function () {
+        Route::get('/leaderboard', [LeaderboardController::class, 'index']);
+        Route::get('/leaderboard/me', [LeaderboardController::class, 'me']);
+        Route::get('/badges', [BadgeController::class, 'index']);
     });
 
     Route::prefix('admin')->middleware(['role:super_admin', 'throttle:60,1'])->group(function () {

@@ -12,6 +12,8 @@ use App\Models\Subject;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\NoteStorage;
+use App\Services\PointsHook;
+use App\Services\PointsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -22,6 +24,8 @@ use Throwable;
 class NoteController extends Controller
 {
     private const INDEX_RELATIONS = ['department', 'semester', 'subject', 'uploader', 'duplicateOf'];
+
+    public function __construct(private readonly PointsService $points) {}
 
     public function index(IndexNotesRequest $request): JsonResponse
     {
@@ -164,7 +168,10 @@ class NoteController extends Controller
             throw $exception;
         }
 
-        // Copies deliberately earn no automatic points. Points are awarded in a later phase.
+        if (! $isCopy) {
+            PointsHook::run(fn () => $this->points->awardNoteUpload($note));
+        }
+
         $note->load(self::INDEX_RELATIONS);
 
         return response()->json([
@@ -285,6 +292,8 @@ class NoteController extends Controller
         if (! $isAdmin && $isOwner && $note->duplicate_of_id === null) {
             $this->promoteOldestCopy($note);
         }
+
+        PointsHook::run(fn () => $this->points->reverseForNote($note));
 
         return response()->noContent();
     }
@@ -423,6 +432,12 @@ class NoteController extends Controller
             ], [
                 'status' => 'removed',
             ]);
+        }
+
+        PointsHook::run(fn () => $this->points->reverseForNote($note));
+
+        foreach ($copies as $copy) {
+            PointsHook::run(fn () => $this->points->reverseForNote($copy));
         }
 
         return response()->noContent();

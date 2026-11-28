@@ -23,6 +23,7 @@ class Notification extends Model
         'user_suspended',
         'subject_approved',
         'subject_rejected',
+        'badge_awarded',
     ];
 
     protected $fillable = [

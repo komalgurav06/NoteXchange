@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Rating\UpdateRatingRequest;
 use App\Models\Note;
 use App\Models\Rating;
+use App\Services\PointsHook;
+use App\Services\PointsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +16,8 @@ use MongoDB\Driver\Exception\BulkWriteException;
 
 class RatingController extends Controller
 {
+    public function __construct(private readonly PointsService $points) {}
+
     public function update(UpdateRatingRequest $request, string $id): JsonResponse
     {
         $note = $this->findPublishedNote($id);
@@ -55,6 +59,15 @@ class RatingController extends Controller
             $collection->updateOne($filter, $update);
         }
 
+        $rating = Rating::where('note_id', $noteId)
+            ->where('user_id', $userId)
+            ->where('status', 'active')
+            ->first();
+
+        if ($rating !== null) {
+            PointsHook::run(fn () => $this->points->syncRating($rating, $note, $value));
+        }
+
         $summary = $this->recompute($noteId);
 
         return $this->ratingResponse($value, $summary);
@@ -71,6 +84,8 @@ class RatingController extends Controller
             ->first();
 
         abort_if($rating === null, 404, 'Rating not found.');
+
+        PointsHook::run(fn () => $this->points->syncRating($rating, $note, 0));
 
         $rating->delete();
 

@@ -8,12 +8,16 @@ use App\Http\Resources\Request\NoteRequestResource;
 use App\Models\NoteRequest;
 use App\Models\Notification;
 use App\Services\AuditLogger;
+use App\Services\PointsHook;
+use App\Services\PointsService;
 use Illuminate\Http\JsonResponse;
 use MongoDB\BSON\ObjectId;
 
 class NoteRequestController extends Controller
 {
     private const REQUEST_RELATIONS = ['requester', 'fulfilledNote', 'department', 'semester', 'subject'];
+
+    public function __construct(private readonly PointsService $points) {}
 
     public function remove(RemoveRequestRequest $request, string $id, AuditLogger $audit): JsonResponse
     {
@@ -65,6 +69,8 @@ class NoteRequestController extends Controller
         }
 
         $noteRequest->loadMissing(self::REQUEST_RELATIONS);
+
+        PointsHook::run(fn () => $this->points->reverseForRequest($noteRequest));
 
         return response()->json(['data' => new NoteRequestResource($noteRequest)], 200);
     }

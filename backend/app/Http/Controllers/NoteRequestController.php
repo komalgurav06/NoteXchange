@@ -11,6 +11,8 @@ use App\Models\NoteRequest;
 use App\Models\Notification;
 use App\Models\RequestUpvote;
 use App\Models\Subject;
+use App\Services\PointsHook;
+use App\Services\PointsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -20,6 +22,8 @@ use MongoDB\BSON\ObjectId;
 class NoteRequestController extends Controller
 {
     private const REQUEST_RELATIONS = ['requester', 'fulfilledNote', 'department', 'semester', 'subject'];
+
+    public function __construct(private readonly PointsService $points) {}
 
     public function index(IndexRequest $request): JsonResponse
     {
@@ -462,7 +466,8 @@ class NoteRequestController extends Controller
 
         $noteRequest->loadMissing(self::REQUEST_RELATIONS);
 
-        // Points for fulfilling belong to later phase and are NOT awarded now.
+        PointsHook::run(fn () => $this->points->awardRequestFulfilled($noteRequest, $note, $request->user()));
+
         if ($request->user()) {
             $upvoted = RequestUpvote::where('request_id', $reqId)->where('user_id', new ObjectId((string) $request->user()->id))->exists();
             $noteRequest->my_upvoted = $upvoted;

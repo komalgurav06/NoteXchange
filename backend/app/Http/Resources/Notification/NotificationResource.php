@@ -16,6 +16,7 @@ class NotificationResource extends JsonResource
         'request_id',
         'subject_id',
         'status',
+        'badge_code',
     ];
 
     /**
@@ -33,7 +34,7 @@ class NotificationResource extends JsonResource
 
             $value = $data[$key];
 
-            if ($key === 'status') {
+            if ($key === 'status' || $key === 'badge_code') {
                 if (preg_match('/^[a-z][a-z_]*$/', $value) !== 1) {
                     continue;
                 }

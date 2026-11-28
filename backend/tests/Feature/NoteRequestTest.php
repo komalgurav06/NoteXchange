@@ -863,7 +863,7 @@ class NoteRequestTest extends TestCase
         $this->assertSame(0, RequestUpvote::count());
     }
 
-    public function test_fulfill_sets_fields_notifies_once_and_awards_no_points(): void
+    public function test_fulfill_sets_fields_notifies_once_and_awards_points_once(): void
     {
         $department = $this->createNoteDepartment();
         $semester = $this->createNoteSemester($department);
@@ -922,7 +922,7 @@ class NoteRequestTest extends TestCase
 
         $this->assertCount(1, Notification::where('type', 'request_fulfilled')->get());
         $this->assertSame($requesterPointsBefore, (int) User::find($requester->id)->points_total);
-        $this->assertSame($fulfillerPointsBefore, (int) User::find($fulfiller->id)->points_total);
+        $this->assertSame($fulfillerPointsBefore + 15, (int) User::find($fulfiller->id)->points_total);
     }
 
     public function test_fulfill_rejects_invalid_ownership_subject_status_and_timing(): void
