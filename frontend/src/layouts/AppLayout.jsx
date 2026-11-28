@@ -4,30 +4,7 @@ import { landingPathFor } from '../auth/landing'
 import { useAuth } from '../auth/useAuth'
 import NotificationBell from '../components/notifications/NotificationBell'
 import ThemeToggle from '../components/ThemeToggle'
-
-const studentLinks = [
-  { to: '/notes', label: 'Notes', end: true },
-  { to: '/notes/new', label: 'Upload' },
-  { to: '/my-notes', label: 'My notes' },
-  { to: '/requests', label: 'Requests', end: true },
-  { to: '/notifications', label: 'Notifications', end: true },
-]
-
-const adminLinks = [
-  { to: '/admin/registrations', label: 'Registrations' },
-  { to: '/admin/subjects', label: 'Subjects' },
-  { to: '/notes', label: 'Notes', end: true },
-  { to: '/requests', label: 'Requests', end: true },
-  { to: '/notifications', label: 'Notifications', end: true },
-]
-
-function navClass({ isActive }) {
-  return `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-    isActive
-      ? 'bg-indigo-50 text-indigo-700'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-  }`
-}
+import { adminLinks, navClass, studentLinks } from './navigation'
 
 export default function AppLayout() {
   const { user, logout } = useAuth()

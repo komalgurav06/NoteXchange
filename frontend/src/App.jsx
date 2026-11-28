@@ -6,7 +6,9 @@ import AdminLayout from './layouts/AdminLayout'
 import AppLayout from './layouts/AppLayout'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
+import Leaderboard from './pages/Leaderboard'
 import Login from './pages/Login'
+import MyProgress from './pages/MyProgress'
 import NotFound from './pages/NotFound'
 import NotificationsPage from './pages/NotificationsPage'
 import Register from './pages/Register'
@@ -56,6 +58,8 @@ export default function App() {
         <Route element={<MyNotes />} path="/my-notes" />
         <Route element={<RequestsBoard />} path="/requests" />
         <Route element={<RequestDetail />} path="/requests/:id" />
+        <Route element={<Leaderboard />} path="/leaderboard" />
+        <Route element={<MyProgress />} path="/my-progress" />
         <Route element={<NotificationsPage />} path="/notifications" />
       </Route>
 

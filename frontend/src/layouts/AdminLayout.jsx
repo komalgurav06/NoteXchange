@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import NotificationBell from '../components/notifications/NotificationBell'
 import ThemeToggle from '../components/ThemeToggle'
+import { adminLinks, navClass } from './navigation'
 
 export default function AdminLayout() {
   const { user, logout } = useAuth()
@@ -16,7 +17,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-slate-50">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link
@@ -47,67 +48,20 @@ export default function AdminLayout() {
             </span>
           </Link>
 
-          <nav aria-label="Admin navigation" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto">
-            <NavLink
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-                }`
-              }
-              to="/admin/registrations"
-            >
-              Registrations
-            </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-                }`
-              }
-              to="/admin/subjects"
-            >
-              Subjects
-            </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-                }`
-              }
-              to="/notes"
-            >
-              Notes
-            </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-                }`
-              }
-              to="/requests"
-            >
-              Requests
-            </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-                }`
-              }
-              to="/notifications"
-            >
-              Notifications
-            </NavLink>
+          <nav
+            aria-label="Admin navigation"
+            className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto"
+          >
+            {adminLinks.map((link) => (
+              <NavLink
+                className={navClass}
+                end={link.end}
+                key={link.to}
+                to={link.to}
+              >
+                {link.label}
+              </NavLink>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2">

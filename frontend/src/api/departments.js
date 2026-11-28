@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
 
-export function fetchDepartments() {
-  return apiRequest('/api/departments')
+export function fetchDepartments(options = {}) {
+  return apiRequest('/api/departments', options)
 }
