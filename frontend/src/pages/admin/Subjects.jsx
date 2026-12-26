@@ -3,9 +3,27 @@ import { fetchAdminSubjects } from '../../api/admin'
 import { fetchDepartments } from '../../api/departments'
 import Alert from '../../components/Alert'
 import Pagination from '../../components/Pagination'
+import {
+  Badge,
+  Card,
+  Chip,
+  EmptyState,
+  PageContainer,
+  PageHeader,
+  Skeleton,
+} from '../../components/ui'
 import { messageForError } from '../../utils/errors'
 import { formatDate } from '../../utils/notes'
-import { fieldClass, primaryButtonClass, secondaryButtonClass } from '../../utils/styles'
+import {
+  compactButtonClass,
+  compactDangerButtonClass,
+  compactPrimaryButtonClass,
+  fieldClass,
+  filterChipClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+  textButtonClass,
+} from '../../utils/styles'
 import ApproveSubjectModal from './ApproveSubjectModal'
 import RejectSubjectModal from './RejectSubjectModal'
 import SubjectFormModal from './SubjectFormModal'
@@ -19,14 +37,14 @@ const EMPTY_META = {
 
 function suggestionBadgeClass(status) {
   if (status === 'approved') {
-    return 'bg-emerald-50 text-emerald-700'
+    return 'border-transparent bg-success-soft text-success'
   }
 
   if (status === 'rejected') {
-    return 'bg-rose-50 text-rose-700'
+    return 'border-transparent bg-danger-soft text-danger'
   }
 
-  return 'bg-amber-50 text-amber-700'
+  return 'border-transparent bg-warning-soft text-warning'
 }
 
 export default function Subjects() {
@@ -206,41 +224,31 @@ export default function Subjects() {
   const groupedEmpty = tab === 'subjects' ? 'subjects' : 'suggestions'
 
   return (
-    <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-            Admin panel
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-            Subject catalog
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Maintain the subject list and review suggestions submitted by students.
-          </p>
-        </div>
-
-        <button className={primaryButtonClass} onClick={() => setCreateOpen(true)} type="button">
-          Create subject
-        </button>
-      </div>
+    <PageContainer className="space-y-6 px-0" size="admin">
+      <PageHeader
+        actions={
+          <button className={primaryButtonClass} onClick={() => setCreateOpen(true)} type="button">
+            Create subject
+          </button>
+        }
+        compact
+        description="Maintain the subject list and review suggestions submitted by students."
+        eyebrow="Admin panel"
+        title="Subject catalog"
+      />
 
       {departmentsError && (
-        <Alert className="mt-5" variant="warning">
+        <Alert variant="warning">
           {departmentsError} Subject placements may show as unknown.
         </Alert>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-4 sm:px-6">
-          <nav aria-label="Subject management" className="-mb-px flex gap-1 overflow-x-auto">
+      <Card className="nx-panel--flush min-w-0">
+        <div className="border-b border-line px-4 sm:px-6">
+          <nav aria-label="Subject management" className="nx-tabs gap-2 overflow-x-auto border-b-0">
             <button
               aria-current={tab === 'subjects' ? 'page' : undefined}
-              className={`shrink-0 border-b-2 px-3 py-3.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${
-                tab === 'subjects'
-                  ? 'border-indigo-600 text-indigo-700'
-                  : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
-              }`}
+              className={`${filterChipClass(tab === 'subjects')} shrink-0 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2`}
               onClick={() => switchTab('subjects')}
               type="button"
             >
@@ -248,27 +256,19 @@ export default function Subjects() {
             </button>
             <button
               aria-current={tab === 'suggestions' ? 'page' : undefined}
-              className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${
-                tab === 'suggestions'
-                  ? 'border-indigo-600 text-indigo-700'
-                  : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
-              }`}
+              className={`${filterChipClass(tab === 'suggestions')} inline-flex shrink-0 items-center gap-2 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2`}
               onClick={() => switchTab('suggestions')}
               type="button"
             >
               Suggestions
-              {pendingCount > 0 && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
-                  {pendingCount}
-                </span>
-              )}
+              {pendingCount > 0 && <Badge tone="warning">{pendingCount}</Badge>}
             </button>
           </nav>
         </div>
 
-        <div className="border-b border-slate-200 bg-slate-50/70 px-4 py-4 sm:px-6">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="sm:col-span-2 lg:col-span-1">
+        <div className="border-b border-line bg-surface-subtle px-4 py-4 sm:px-6">
+          <div className="nx-form-grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="nx-field sm:col-span-2 lg:col-span-1">
               <label className="sr-only" htmlFor="subject-search">
                 Search subjects
               </label>
@@ -286,7 +286,7 @@ export default function Subjects() {
               />
             </div>
 
-            <div>
+            <div className="nx-field">
               <label className="sr-only" htmlFor="subject-department-filter">
                 Filter by department
               </label>
@@ -309,7 +309,7 @@ export default function Subjects() {
               </select>
             </div>
 
-            <div>
+            <div className="nx-field">
               <label className="sr-only" htmlFor="subject-semester-filter">
                 Filter by semester
               </label>
@@ -334,7 +334,7 @@ export default function Subjects() {
               </select>
             </div>
 
-            <div>
+            <div className="nx-field">
               {tab === 'subjects' ? (
                 <>
                   <label className="sr-only" htmlFor="subject-active-filter">
@@ -379,13 +379,13 @@ export default function Subjects() {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-500">
+            <p className="nx-hint">
               {loading
                 ? 'Loading...'
                 : `${total} ${groupedEmpty === 'subjects' ? 'subject' : 'suggestion'}${total === 1 ? '' : 's'}`}
             </p>
             <button
-              className="rounded-lg px-2 py-1 text-xs font-semibold text-indigo-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              className={`${textButtonClass} focus-visible:ring-2 focus-visible:ring-brand-500`}
               onClick={resetFilters}
               type="button"
             >
@@ -401,12 +401,13 @@ export default function Subjects() {
         )}
 
         {loading && (
-          <div className="flex items-center justify-center gap-3 px-4 py-16 text-sm text-slate-600" role="status">
-            <span
-              aria-hidden="true"
-              className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600"
-            />
-            Loading {groupedEmpty}...
+          <div className="space-y-3 px-4 py-8 sm:px-6" role="status">
+            <div className="flex flex-wrap items-center gap-3">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-4 w-24" />
+            </div>
+            <p className="text-sm text-fg-secondary">Loading {groupedEmpty}...</p>
           </div>
         )}
 
@@ -426,23 +427,22 @@ export default function Subjects() {
         )}
 
         {!loading && !error && subjects.length === 0 && (
-          <div className="px-4 py-16 text-center sm:px-6">
-            <h2 className="text-lg font-bold text-slate-950">No {groupedEmpty} found</h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-              Try clearing the filters or changing the selected tab.
-            </p>
-          </div>
+          <EmptyState
+            className="nx-empty--compact m-4 sm:m-6"
+            description="Try clearing the filters or changing the selected tab."
+            title={`No ${groupedEmpty} found`}
+          />
         )}
 
         {!loading && !error && subjects.length > 0 && tab === 'subjects' && (
           <>
-            <div className="hidden overflow-x-auto md:block">
-              <table className="min-w-full divide-y divide-slate-200">
-                <thead className="bg-slate-50">
+            <div className="nx-table-wrap">
+              <table className="nx-table">
+                <thead>
                   <tr>
                     {['Code', 'Subject', 'Placement', 'Status', ''].map((heading) => (
                       <th
-                        className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 first:pl-6 last:pr-6 last:text-right"
+                        className="first:pl-6 last:pr-6 last:text-right"
                         key={heading || 'actions'}
                         scope="col"
                       >
@@ -451,47 +451,37 @@ export default function Subjects() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {subjects.map((subject) => (
-                    <tr className="transition hover:bg-slate-50/70" key={subject.id}>
-                      <td className="whitespace-nowrap py-4 pl-6 pr-4 text-sm font-bold text-slate-950">
+                    <tr className="transition hover:bg-surface-subtle" key={subject.id}>
+                      <td className="whitespace-nowrap py-4 pl-6 pr-4 font-bold text-fg">
                         {subject.code || '—'}
                       </td>
                       <td className="px-4 py-4">
-                        <p className="text-sm font-semibold text-slate-900">
-                          {subject.name}
-                        </p>
+                        <p className="font-semibold text-fg">{subject.name}</p>
                         {subject.description && (
-                          <p className="mt-1 line-clamp-2 max-w-md text-xs text-slate-500">
+                          <p className="mt-1 line-clamp-2 max-w-md text-xs text-fg-secondary">
                             {subject.description}
                           </p>
                         )}
                         {subject.suggestion_status && (
-                          <span className="mt-1.5 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                            Student suggestion
-                          </span>
+                          <Chip className="mt-1.5">Student suggestion</Chip>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-xs text-slate-600">
-                        <p className="font-semibold text-slate-800">
+                      <td className="px-4 py-4 text-xs text-fg-secondary">
+                        <p className="font-semibold text-fg">
                           {departmentName(subject.department_id)}
                         </p>
                         <p className="mt-0.5">{semesterName(subject.semester_id)}</p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            subject.is_active
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
+                        <Badge tone={subject.is_active ? 'success' : 'neutral'}>
                           {subject.is_active ? 'Active' : 'Inactive'}
-                        </span>
+                        </Badge>
                       </td>
                       <td className="whitespace-nowrap py-4 pl-4 pr-6 text-right">
                         <button
-                          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                          className={`${compactButtonClass} focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2`}
                           onClick={() => setEditSubject(subject)}
                           type="button"
                         >
@@ -504,28 +494,22 @@ export default function Subjects() {
               </table>
             </div>
 
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="nx-list border-t border-line p-4 md:hidden">
               {subjects.map((subject) => (
-                <div className="px-4 py-4" key={subject.id}>
+                <div className="nx-list-item" key={subject.id}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-950">
+                      <p className="text-sm font-bold text-fg">
                         {subject.code || '—'} · {subject.name}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-fg-muted">
                         {departmentName(subject.department_id)} ·{' '}
                         {semesterName(subject.semester_id)}
                       </p>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        subject.is_active
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
+                    <Badge tone={subject.is_active ? 'success' : 'neutral'}>
                       {subject.is_active ? 'Active' : 'Inactive'}
-                    </span>
+                    </Badge>
                   </div>
                   <button
                     className={`${secondaryButtonClass} mt-3 px-3 py-1.5 text-xs`}
@@ -542,14 +526,14 @@ export default function Subjects() {
 
         {!loading && !error && subjects.length > 0 && tab === 'suggestions' && (
           <>
-            <div className="hidden overflow-x-auto md:block">
-              <table className="min-w-full divide-y divide-slate-200">
-                <thead className="bg-slate-50">
+            <div className="nx-table-wrap">
+              <table className="nx-table">
+                <thead>
                   <tr>
                     {['Suggestion', 'Placement', 'Suggested by', 'Status', ''].map(
                       (heading) => (
                         <th
-                          className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 first:pl-6 last:pr-6 last:text-right"
+                          className="first:pl-6 last:pr-6 last:text-right"
                           key={heading || 'actions'}
                           scope="col"
                         >
@@ -559,24 +543,22 @@ export default function Subjects() {
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {subjects.map((subject) => (
-                    <tr className="transition hover:bg-slate-50/70" key={subject.id}>
+                    <tr className="transition hover:bg-surface-subtle" key={subject.id}>
                       <td className="px-4 py-4 pl-6">
-                        <p className="text-sm font-semibold text-slate-900">
-                          {subject.name}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="font-semibold text-fg">{subject.name}</p>
+                        <p className="mt-1 text-xs text-fg-muted">
                           Suggested {formatDate(subject.created_at)}
                         </p>
                       </td>
-                      <td className="px-4 py-4 text-xs text-slate-600">
-                        <p className="font-semibold text-slate-800">
+                      <td className="px-4 py-4 text-xs text-fg-secondary">
+                        <p className="font-semibold text-fg">
                           {departmentName(subject.department_id)}
                         </p>
                         <p className="mt-0.5">{semesterName(subject.semester_id)}</p>
                       </td>
-                      <td className="px-4 py-4 text-xs text-slate-600">
+                      <td className="px-4 py-4 text-xs text-fg-secondary">
                         {subject.suggested_by ? (
                           <span title={subject.suggested_by}>
                             Student ID ending {subject.suggested_by.slice(-6)}
@@ -587,23 +569,23 @@ export default function Subjects() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${suggestionBadgeClass(subject.suggestion_status)}`}
+                          className={`nx-badge capitalize ${suggestionBadgeClass(subject.suggestion_status)}`}
                         >
                           {subject.suggestion_status || 'pending'}
                         </span>
                       </td>
                       <td className="whitespace-nowrap py-4 pl-4 pr-6 text-right">
                         {subject.suggestion_status === 'pending' && (
-                          <div className="flex justify-end gap-2">
+                          <div className="nx-toolbar justify-end">
                             <button
-                              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                              className={`${compactPrimaryButtonClass} focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2`}
                               onClick={() => setApproveTarget(subject)}
                               type="button"
                             >
                               Approve
                             </button>
                             <button
-                              className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+                              className={`${compactDangerButtonClass} focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2`}
                               onClick={() => setRejectTarget(subject)}
                               type="button"
                             >
@@ -618,37 +600,37 @@ export default function Subjects() {
               </table>
             </div>
 
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="nx-list border-t border-line p-4 md:hidden">
               {subjects.map((subject) => (
-                <div className="px-4 py-4" key={subject.id}>
+                <div className="nx-list-item" key={subject.id}>
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-bold text-slate-950">{subject.name}</p>
-                      <p className="mt-1 text-xs text-slate-500">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-fg">{subject.name}</p>
+                      <p className="mt-1 text-xs text-fg-muted">
                         {departmentName(subject.department_id)} ·{' '}
                         {semesterName(subject.semester_id)}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-fg-muted">
                         Suggested {formatDate(subject.created_at)}
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${suggestionBadgeClass(subject.suggestion_status)}`}
+                      className={`nx-badge shrink-0 capitalize ${suggestionBadgeClass(subject.suggestion_status)}`}
                     >
                       {subject.suggestion_status || 'pending'}
                     </span>
                   </div>
                   {subject.suggestion_status === 'pending' && (
-                    <div className="mt-3 flex gap-2">
+                    <div className="nx-toolbar mt-3">
                       <button
-                        className={`${primaryButtonClass} px-3 py-1.5 text-xs`}
+                        className={compactPrimaryButtonClass}
                         onClick={() => setApproveTarget(subject)}
                         type="button"
                       >
                         Approve
                       </button>
                       <button
-                        className="rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+                        className={compactDangerButtonClass}
                         onClick={() => setRejectTarget(subject)}
                         type="button"
                       >
@@ -670,7 +652,7 @@ export default function Subjects() {
             page={page}
           />
         )}
-      </div>
+      </Card>
 
       {createOpen && (
         <SubjectFormModal
@@ -711,6 +693,6 @@ export default function Subjects() {
           subject={rejectTarget}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }

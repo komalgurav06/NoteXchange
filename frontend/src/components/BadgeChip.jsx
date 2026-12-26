@@ -1,10 +1,10 @@
-const BADGE_STYLES = {
-  exam_savior: 'border-rose-200 bg-rose-50 text-rose-700 ring-rose-100',
-  consistent_contributor: 'border-amber-200 bg-amber-50 text-amber-700 ring-amber-100',
-  subject_expert: 'border-indigo-200 bg-indigo-50 text-indigo-700 ring-indigo-100',
-}
+import { Badge } from './ui'
 
-const DEFAULT_STYLE = 'border-slate-200 bg-slate-100 text-slate-700 ring-slate-200'
+const BADGE_STYLES = {
+  exam_savior: 'danger',
+  consistent_contributor: 'warning',
+  subject_expert: 'brand',
+}
 
 function BadgeIcon({ code, className }) {
   if (code === 'exam_savior') {
@@ -45,19 +45,15 @@ function BadgeIcon({ code, className }) {
 export default function BadgeChip({ badge, earned = true, compact = false }) {
   const code = String(badge?.code ?? '')
   const name = badge?.name || 'Badge'
-  const style = BADGE_STYLES[code] ?? DEFAULT_STYLE
+  const tone = BADGE_STYLES[code] ?? 'neutral'
 
   return (
-    <span
-      className={`inline-flex max-w-full items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${style} ${
-        earned ? '' : 'opacity-60'
-      }`}
-    >
-      <BadgeIcon className="h-3.5 w-3.5 shrink-0" code={code} />
+    <Badge className={earned ? 'font-semibold' : 'border-dashed opacity-75'} tone={tone}>
+      <BadgeIcon className="h-4 w-4 shrink-0" code={code} />
       <span className="truncate">{name}</span>
       {compact ? null : (
         <span className="sr-only">{earned ? ' — earned' : ' — locked'}</span>
       )}
-    </span>
+    </Badge>
   )
 }

@@ -75,44 +75,42 @@ export default function ApproveSubjectModal({ subject, onClose, onSaved }) {
   return (
     <Modal labelledBy="approve-subject-title" onClose={onClose} open>
       <form noValidate onSubmit={handleSubmit}>
-        <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
-          <h2 className="text-lg font-bold text-slate-950" id="approve-subject-title">
-            Approve subject suggestion
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Give this subject its final code. The student who suggested it will be
-            notified.
-          </p>
+        <div className="nx-modal__header">
+          <div>
+            <p className="nx-eyebrow">Suggestion review</p>
+            <h2 className="nx-modal__title" id="approve-subject-title">
+              Approve subject suggestion
+            </h2>
+            <p className="nx-modal__description">
+              Give this subject its final code. The student who suggested it will be
+              notified.
+            </p>
+          </div>
         </div>
 
-        <div className="px-5 py-5 sm:px-6">
+        <div className="nx-modal__body space-y-5">
           {error && (
-            <Alert className="mb-5" variant="error">
+            <Alert variant="error">
               {error}
             </Alert>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Suggested name
-            </p>
-            <p className="mt-1 text-sm font-semibold text-slate-900">
+          <div className="nx-panel nx-panel__body">
+            <p className="nx-stat__label">Suggested name</p>
+            <p className="mt-1 font-semibold text-fg">
               {subject?.name || 'Unnamed subject'}
             </p>
           </div>
 
-          <div className="mt-5 grid gap-5">
-            <div>
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="approve-code"
-              >
+          <div className="nx-form-grid">
+            <div className="nx-field">
+              <label className="nx-label" htmlFor="approve-code">
                 Final subject code
               </label>
               <input
                 aria-describedby={fieldErrors.code ? 'approve-code-error' : 'approve-code-hint'}
                 aria-invalid={Boolean(fieldErrors.code)}
-                className={`mt-1.5 ${fieldClass(Boolean(fieldErrors.code))}`}
+                className={fieldClass(Boolean(fieldErrors.code))}
                 data-autofocus
                 id="approve-code"
                 maxLength={30}
@@ -131,23 +129,20 @@ export default function ApproveSubjectModal({ subject, onClose, onSaved }) {
               />
               <FieldError id="approve-code-error" message={fieldErrors.code?.[0]} />
               {!fieldErrors.code && (
-                <p className="mt-1.5 text-xs text-slate-500" id="approve-code-hint">
+                <p className="nx-hint" id="approve-code-hint">
                   Required. Letters, numbers and hyphens only.
                 </p>
               )}
             </div>
 
-            <div>
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="approve-name"
-              >
+            <div className="nx-field">
+              <label className="nx-label" htmlFor="approve-name">
                 Subject name (optional correction)
               </label>
               <input
                 aria-describedby={fieldErrors.name ? 'approve-name-error' : undefined}
                 aria-invalid={Boolean(fieldErrors.name)}
-                className={`mt-1.5 ${fieldClass(Boolean(fieldErrors.name))}`}
+                className={fieldClass(Boolean(fieldErrors.name))}
                 id="approve-name"
                 maxLength={100}
                 onChange={(event) => {
@@ -163,14 +158,14 @@ export default function ApproveSubjectModal({ subject, onClose, onSaved }) {
                 value={name}
               />
               <FieldError id="approve-name-error" message={fieldErrors.name?.[0]} />
-              <p className="mt-1.5 text-xs text-slate-500">
+              <p className="nx-hint">
                 Leave unchanged unless the suggested name needs correcting.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <div className="nx-modal__footer sm:flex-row">
           <button
             className={secondaryButtonClass}
             disabled={saving}

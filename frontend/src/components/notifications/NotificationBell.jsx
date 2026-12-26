@@ -7,6 +7,7 @@ import NotificationSkeleton from './NotificationSkeleton'
 import { useNotifications } from '../../notifications/useNotifications'
 import { useNotificationActions } from '../../notifications/useNotificationActions'
 import { messageForError } from '../../utils/errors'
+import { textButtonClass } from '../../utils/styles'
 
 const PAGE_SIZE = 10
 
@@ -235,7 +236,7 @@ export default function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={buttonLabel}
-        className="relative grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+        className="nx-btn nx-btn-icon relative focus-visible:ring-2 focus-visible:ring-brand-500"
         onClick={() => (open ? closePanel() : openPanel())}
         onKeyDown={handleButtonKeyDown}
         ref={buttonRef}
@@ -258,7 +259,7 @@ export default function NotificationBell() {
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-5 text-white shadow-sm"
+            className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-danger-solid px-1 text-xs font-bold leading-5 text-on-danger shadow-sm ring-2 ring-surface-card"
           >
             {badgeText}
           </span>
@@ -269,27 +270,27 @@ export default function NotificationBell() {
         <>
           <div
             aria-hidden="true"
-            className="fixed inset-0 z-40 bg-slate-950/40 sm:hidden"
+            className="fixed inset-0 z-40 bg-scrim backdrop-blur-sm sm:hidden"
             onClick={() => closePanel()}
           />
           <div
             aria-labelledby="notification-dropdown-title"
-            className="fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl focus:outline-none sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-[70vh] sm:w-96 sm:max-w-[calc(100vw-2rem)] sm:rounded-2xl"
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-t-3xl border border-line bg-surface-card shadow-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-[70vh] sm:w-96 sm:max-w-[calc(100vw-2rem)] sm:rounded-2xl"
             id="notification-dropdown"
             onKeyDown={handlePanelKeyDown}
             ref={panelRef}
             role="dialog"
             tabIndex={-1}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
               <h2
-                className="text-sm font-bold text-slate-950"
+                className="text-sm font-bold text-fg"
                 id="notification-dropdown-title"
               >
                 Notifications
               </h2>
               <button
-                className="rounded-lg px-2 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className={`${textButtonClass} text-brand-700 disabled:opacity-60`}
                 disabled={unreadCount === 0 || markingAll}
                 onClick={handleMarkAll}
                 type="button"
@@ -305,16 +306,16 @@ export default function NotificationBell() {
             )}
 
             <div
-              className="max-h-[calc(75vh-9rem)] overflow-y-auto px-2 py-2 sm:max-h-[calc(70vh-9rem)]"
+              className="min-h-0 max-h-[calc(75vh-9rem)] overflow-y-auto px-3 py-3 sm:max-h-[calc(70vh-9rem)]"
             >
               {loading && <NotificationSkeleton compact count={3} />}
 
               {!loading && !error && items.length === 0 && (
-                <div className="px-4 py-10 text-center">
-                  <p className="text-sm font-semibold text-slate-950">
+                <div className="rounded-2xl bg-surface-subtle px-4 py-10 text-center">
+                  <p className="text-sm font-semibold text-fg">
                     You are all caught up.
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="nx-hint mt-1">
                     New notifications will appear here.
                   </p>
                 </div>
@@ -322,9 +323,9 @@ export default function NotificationBell() {
 
               {!loading && error && (
                 <div className="px-2 py-6 text-center" role="alert">
-                  <p className="text-sm font-medium text-rose-700">{error}</p>
+                  <p className="nx-field-error">{error}</p>
                   <button
-                    className="mt-3 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    className="nx-btn nx-btn-secondary mt-3 text-xs focus-visible:ring-2 focus-visible:ring-brand-500"
                     onClick={() => {
                       setError('')
                       setLoading(true)
@@ -338,7 +339,7 @@ export default function NotificationBell() {
               )}
 
               {!loading && !error && items.length > 0 && (
-                <ul className="space-y-1">
+                <ul className="nx-list gap-1">
                   {items.map((notification, index) => (
                     <li key={notification.id ?? index}>
                       <NotificationItem
@@ -357,7 +358,7 @@ export default function NotificationBell() {
             </div>
 
             <Link
-              className="block border-t border-slate-200 px-4 py-3 text-center text-sm font-semibold text-indigo-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
+              className="block border-t border-line px-4 py-3 text-center text-sm font-semibold text-brand-700 transition hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-brand-500"
               onClick={() => closePanel()}
               to="/notifications"
             >

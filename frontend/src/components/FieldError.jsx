@@ -4,7 +4,7 @@ export default function FieldError({ id, message }) {
   }
 
   return (
-    <p className="mt-1.5 text-sm font-medium text-rose-600" id={id} role="alert">
+    <p className="nx-field-error mt-1" id={id} role="alert">
       {message}
     </p>
   )

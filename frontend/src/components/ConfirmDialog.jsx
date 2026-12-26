@@ -13,25 +13,25 @@ export default function ConfirmDialog({
 }) {
   return (
     <Modal labelledBy="confirm-dialog-title" onClose={onCancel} open={open}>
-      <div className="p-5 sm:p-6">
-        <h2
-          className="text-xl font-bold tracking-tight text-slate-950"
-          id="confirm-dialog-title"
-        >
-          {title}
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+      <div>
+        <div className="nx-modal__header">
+          <div>
+            <h2 className="nx-modal__title" id="confirm-dialog-title">
+              {title}
+            </h2>
+            <p className="nx-modal__description">{description}</p>
+          </div>
+        </div>
 
         {error && (
-          <div
-            className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
-            role="alert"
-          >
-            {error}
+          <div className="nx-modal__body">
+            <div className="nx-alert nx-alert--error" role="alert">
+              {error}
+            </div>
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
+        <div className="nx-modal__footer">
           <button
             className={secondaryButtonClass}
             disabled={busy}

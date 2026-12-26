@@ -84,7 +84,7 @@ export default function Modal({ open, onClose, labelledBy, children }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-sm sm:items-center sm:p-4"
+      className="nx-modal-backdrop sm:p-4 sm:items-center"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onCloseRef.current()
@@ -94,7 +94,7 @@ export default function Modal({ open, onClose, labelledBy, children }) {
       <div
         aria-labelledby={labelledBy}
         aria-modal="true"
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-200 sm:max-w-3xl sm:rounded-3xl"
+        className="nx-modal"
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}

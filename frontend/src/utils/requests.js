@@ -24,20 +24,20 @@ export function requestStatusLabel(status) {
 
 export function requestStatusClass(status) {
   if (status === 'open') {
-    return 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+    return 'nx-badge border-transparent bg-success-soft text-success'
   }
 
   if (status === 'fulfilled') {
-    return 'bg-indigo-50 text-indigo-700 ring-indigo-100'
+    return 'nx-badge border-transparent bg-brand-50 text-brand-700'
   }
 
   if (status === 'closed') {
-    return 'bg-slate-100 text-slate-700 ring-slate-200'
+    return 'nx-badge border-transparent bg-surface-subtle text-fg-secondary'
   }
 
   if (status === 'removed') {
-    return 'bg-rose-50 text-rose-700 ring-rose-200'
+    return 'nx-badge border-transparent bg-danger-soft text-danger'
   }
 
-  return 'bg-slate-100 text-slate-700 ring-slate-200'
+  return 'nx-badge border-transparent bg-surface-subtle text-fg-secondary'
 }

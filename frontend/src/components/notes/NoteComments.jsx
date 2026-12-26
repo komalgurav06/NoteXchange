@@ -2,8 +2,15 @@
 import { ApiError } from '../../api/client'
 import { createNoteComment, deleteComment, fetchNoteComments, updateComment } from '../../api/notes'
 import ConfirmDialog from '../ConfirmDialog'
+import { Skeleton } from '../ui'
 import { formatDate } from '../../utils/notes'
-import { fieldClass, primaryButtonClass, secondaryButtonClass } from '../../utils/styles'
+import {
+  dangerTextButtonClass,
+  fieldClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+  textButtonClass,
+} from '../../utils/styles'
 
 function CommentItem(props) {
   const comment = props.comment || {}
@@ -24,50 +31,50 @@ function CommentItem(props) {
   const canDelete = comment.is_mine || isAdmin
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-slate-900">{comment.user && comment.user.name ? comment.user.name : 'Unknown'}</span>
-          <span className="text-xs text-slate-500">{formatDate(comment.created_at)}</span>
-          {comment.edited_at ? <span className="text-xs text-slate-500">edited</span> : null}
+    <article className="nx-list-item min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="max-w-full truncate text-sm font-semibold text-fg">{comment.user && comment.user.name ? comment.user.name : 'Unknown'}</span>
+          <span className="text-xs text-fg-muted">{formatDate(comment.created_at)}</span>
+          {comment.edited_at ? <span className="text-xs text-fg-muted">edited</span> : null}
         </div>
-        <div className="flex items-center gap-2">
-          {canEdit ? <button type="button" className="text-xs font-semibold text-indigo-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" onClick={function(){ onEdit(comment) }}>Edit</button> : null}
-          {canDelete ? <button type="button" className="text-xs font-semibold text-rose-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600" onClick={function(){ onDelete(comment) }}>Delete</button> : null}
+        <div className="nx-toolbar">
+          {canEdit ? <button type="button" className={`${textButtonClass} focus-visible:ring-2 focus-visible:ring-brand-500`} onClick={function(){ onEdit(comment) }}>Edit</button> : null}
+          {canDelete ? <button type="button" className={`${dangerTextButtonClass} focus-visible:ring-2 focus-visible:ring-brand-500`} onClick={function(){ onDelete(comment) }}>Delete</button> : null}
         </div>
       </div>
-      {comment.deleted ? <p className="mt-2 text-sm text-slate-600">This comment was deleted.</p> : <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">{comment.body}</p>}
-      {showReplyButton ? <button type="button" className="mt-2 text-xs font-semibold text-indigo-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" onClick={function(){ onReply(comment) }}>Reply</button> : null}
+      {comment.deleted ? <p className="nx-hint mt-2">This comment was deleted.</p> : <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-fg-secondary">{comment.body}</p>}
+      {showReplyButton ? <button type="button" className={`${textButtonClass} mt-2`} onClick={function(){ onReply(comment) }}>Reply</button> : null}
       {replyFormFor === comment.id ? (
-        <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <label className="block text-sm font-semibold text-slate-800" htmlFor={'reply-' + comment.id}>Reply</label>
-          <textarea id={'reply-' + comment.id} className={'mt-1.5 ' + fieldClass(Boolean(replyError))} rows={3} maxLength={1000} value={replyText} onChange={function(e){ setReplyText(e.target.value) }} />
-          <div className="mt-2 flex items-center gap-2">
+        <div className="nx-field mt-3 rounded-card border border-line bg-surface-subtle p-3">
+          <label className="nx-label" htmlFor={'reply-' + comment.id}>Reply</label>
+          <textarea id={'reply-' + comment.id} className={fieldClass(Boolean(replyError))} rows={3} maxLength={1000} value={replyText} onChange={function(e){ setReplyText(e.target.value) }} />
+          <div className="nx-toolbar mt-2">
             <button type="button" className={primaryButtonClass} disabled={replySending || replyText.trim() === ''} onClick={function(){ onSubmitReply(comment) }}>{replySending ? 'Sending...' : 'Reply'}</button>
             <button type="button" className={secondaryButtonClass} onClick={function(){ onReply(null) }}>Cancel</button>
           </div>
-          {replyError ? <p className="mt-2 text-sm text-rose-700" role="alert">{replyError}</p> : null}
+          {replyError ? <p className="nx-field-error" role="alert">{replyError}</p> : null}
         </div>
       ) : null}
       {replies.length > 0 ? (
-        <div className="mt-4 border-l-2 border-slate-200 pl-4">
-          <div className="space-y-3">
+        <div className="mt-4 border-l-2 border-line pl-4">
+          <div className="nx-list">
             {replies.map(function(reply) {
               return (
-                <article key={reply.id} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                <article key={reply.id} className="nx-list-item bg-surface-subtle">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-900">{reply.user && reply.user.name ? reply.user.name : 'Unknown'}</span>
-                      <span className="text-xs text-slate-500">{formatDate(reply.created_at)}</span>
-                      {reply.edited_at ? <span className="text-xs text-slate-500">edited</span> : null}
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="max-w-full truncate text-sm font-semibold text-fg">{reply.user && reply.user.name ? reply.user.name : 'Unknown'}</span>
+                      <span className="text-xs text-fg-muted">{formatDate(reply.created_at)}</span>
+                      {reply.edited_at ? <span className="text-xs text-fg-muted">edited</span> : null}
                     </div>
                   </div>
-                  {reply.deleted ? <p className="mt-2 text-sm text-slate-600">This comment was deleted.</p> : <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">{reply.body}</p>}
+                  {reply.deleted ? <p className="nx-hint mt-2">This comment was deleted.</p> : <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-fg-secondary">{reply.body}</p>}
                 </article>
               )
             })}
           </div>
-          {typeof comment.replies_count === 'number' && comment.replies_count > replies.length ? <p className="mt-2 text-xs text-slate-500">Showing the first 20 replies</p> : null}
+          {typeof comment.replies_count === 'number' && comment.replies_count > replies.length ? <p className="nx-hint mt-2">Showing the first 20 replies</p> : null}
         </div>
       ) : null}
     </article>
@@ -205,7 +212,7 @@ export default function NoteComments({ note, user, onCountChange }) {
       .catch(function(err) {
         if (err instanceof ApiError) {
           if (err.status === 422) { setReplyError(err.message || 'Please review the highlighted fields and try again.') }
-          else if (err.status === 429) { setReplyError('You are commenting too fast, please wait a moment') }
+          else if (err.status === 429) { setReplyError(err.message || 'You are commenting too fast, please wait a moment') }
           else { setReplyError(err.message || 'Reply could not be posted.') }
         } else { setReplyError('Unable to reach the server. Check your connection and try again.') }
       })
@@ -291,54 +298,61 @@ export default function NoteComments({ note, user, onCountChange }) {
   }
 
   return (
-    <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <h2 className="text-lg font-bold text-slate-950">Discussion ({count})</h2>
-      <form onSubmit={submitForm} className="mt-4">
-        <label className="block text-sm font-semibold text-slate-800" htmlFor="comment-form">Add a comment</label>
-        <textarea id="comment-form" ref={formRef} className={'mt-1.5 ' + fieldClass(Boolean(formError))} rows={4} maxLength={1000} placeholder="Share your thoughts..." value={formText} onChange={function(e){ setFormText(e.target.value); setFormError('') }} aria-describedby="comment-counter comment-form-error" />
-        <div className="mt-2 flex items-center justify-between">
-          <span id="comment-counter" className="text-xs text-slate-500">{formText.length}/1000</span>
-          <button type="submit" className={primaryButtonClass} disabled={sending || formText.trim() === ''}>{sending ? 'Posting...' : 'Post comment'}</button>
+    <section className="nx-panel mt-6">
+      <div className="nx-panel-head">
+        <div>
+          <p className="nx-eyebrow">Conversation</p>
+          <h2 className="nx-panel-title mt-1">Discussion ({count})</h2>
         </div>
-        {formError ? <p id="comment-form-error" className="mt-2 text-sm text-rose-700" role="alert" aria-live="polite">{formError}</p> : null}
-        {postedMsg ? <p className="mt-2 text-sm text-emerald-700" aria-live="polite">{postedMsg}</p> : null}
-      </form>
-      <div className="mt-6 space-y-4" aria-live="polite">
-        {loading && page === 1 ? (
-          <div className="space-y-3" aria-live="polite" role="status">
-            <span className="sr-only">Loading comments...</span>
-            <div className="h-20 animate-pulse rounded-2xl bg-slate-100" />
-            <div className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+      </div>
+      <div className="nx-panel__body">
+        <form onSubmit={submitForm} className="nx-field">
+          <label className="nx-label" htmlFor="comment-form">Add a comment</label>
+          <textarea id="comment-form" ref={formRef} className={fieldClass(Boolean(formError))} rows={4} maxLength={1000} placeholder="Share your thoughts..." value={formText} onChange={function(e){ setFormText(e.target.value); setFormError('') }} aria-describedby="comment-counter comment-form-error" />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <span id="comment-counter" className="nx-hint">{formText.length}/1000</span>
+            <button type="submit" className={primaryButtonClass} disabled={sending || formText.trim() === ''}>{sending ? 'Posting...' : 'Post comment'}</button>
           </div>
-        ) : null}
-        {!loading && error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-center">
-            <p className="text-sm text-rose-700">{error}</p>
-            <button type="button" className={secondaryButtonClass} onClick={function(){ setReloadKey(function(k){ return k+1 }) }}>Retry</button>
-          </div>
-        ) : null}
-        {!loading && !error && comments.length === 0 ? <p className="text-sm text-slate-600">No comments yet. Start the discussion.</p> : null}
-        {!loading && !error ? comments.map(function(c) {
-          return (
-            <div key={c.id}>
-              {editFor === c.id && !c.deleted ? (
-                <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                  <textarea className={fieldClass(Boolean(editError))} rows={3} maxLength={1000} value={editText} onChange={function(e){ setEditText(e.target.value) }} aria-label="Edit comment" />
-                  <div className="mt-2 flex items-center gap-2">
-                    <button type="button" className={primaryButtonClass} disabled={editSaving || editText.trim() === ''} onClick={function(){ saveEdit(c) }}>{editSaving ? 'Saving...' : 'Save'}</button>
-                    <button type="button" className={secondaryButtonClass} onClick={cancelEdit}>Cancel</button>
-                  </div>
-                  {editError ? <p className="mt-2 text-sm text-rose-700" role="alert">{editError}</p> : null}
-                </div>
-              ) : (
-                <CommentItem comment={c} isAdmin={isAdmin} onReply={openReply} onEdit={startEdit} onDelete={requestDelete} replyFormFor={replyFormFor} replyText={replyText} setReplyText={setReplyText} onSubmitReply={submitReply} replySending={replySending} replyError={replyError} />
-              )}
+          {formError ? <p id="comment-form-error" className="nx-field-error" role="alert" aria-live="polite">{formError}</p> : null}
+          {postedMsg ? <p className="nx-hint text-success" aria-live="polite">{postedMsg}</p> : null}
+        </form>
+        <div className="nx-list mt-6" aria-live="polite">
+          {loading && page === 1 ? (
+            <div className="nx-list" aria-live="polite" role="status">
+              <span className="sr-only">Loading comments...</span>
+              <Skeleton className="h-20" />
+              <Skeleton className="h-20" />
             </div>
-          )
-        }) : null}
-        {meta && meta.current_page < meta.last_page ? (
-          <button type="button" className={secondaryButtonClass} disabled={loading} onClick={function(){ setPage(function(p){ return p+1 }) }}>{loading ? 'Loading...' : 'Load more comments'}</button>
-        ) : null}
+          ) : null}
+          {!loading && error ? (
+            <div className="nx-alert nx-alert--error flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-danger">{error}</p>
+              <button type="button" className={secondaryButtonClass} onClick={function(){ setReloadKey(function(k){ return k+1 }) }}>Retry</button>
+            </div>
+          ) : null}
+          {!loading && !error && comments.length === 0 ? <p className="text-sm text-fg-secondary">No comments yet. Start the discussion.</p> : null}
+          {!loading && !error ? comments.map(function(c) {
+            return (
+              <div key={c.id} className="min-w-0">
+                {editFor === c.id && !c.deleted ? (
+                  <div className="nx-list-item nx-field">
+                    <textarea className={fieldClass(Boolean(editError))} rows={3} maxLength={1000} value={editText} onChange={function(e){ setEditText(e.target.value) }} aria-label="Edit comment" />
+                    <div className="nx-toolbar">
+                      <button type="button" className={primaryButtonClass} disabled={editSaving || editText.trim() === ''} onClick={function(){ saveEdit(c) }}>{editSaving ? 'Saving...' : 'Save'}</button>
+                      <button type="button" className={secondaryButtonClass} onClick={cancelEdit}>Cancel</button>
+                    </div>
+                    {editError ? <p className="nx-field-error" role="alert">{editError}</p> : null}
+                  </div>
+                ) : (
+                  <CommentItem comment={c} isAdmin={isAdmin} onReply={openReply} onEdit={startEdit} onDelete={requestDelete} replyFormFor={replyFormFor} replyText={replyText} setReplyText={setReplyText} onSubmitReply={submitReply} replySending={replySending} replyError={replyError} />
+                )}
+              </div>
+            )
+          }) : null}
+          {meta && meta.current_page < meta.last_page ? (
+            <button type="button" className={secondaryButtonClass} disabled={loading} onClick={function(){ setPage(function(p){ return p+1 }) }}>{loading ? 'Loading...' : 'Load more comments'}</button>
+          ) : null}
+        </div>
       </div>
       <ConfirmDialog open={Boolean(deleteTarget)} title="Delete comment?" description="This action cannot be undone." confirmLabel="Delete" busy={deleteBusy} error={deleteError} onCancel={function(){ if (!deleteBusy) { setDeleteTarget(null); setDeleteError('') } }} onConfirm={confirmDelete} />
     </section>

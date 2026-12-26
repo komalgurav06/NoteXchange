@@ -183,7 +183,7 @@ export default function ThemeToggle() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Theme: ${activeLabel}`}
-        className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+        className="nx-btn nx-btn-icon"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={handleButtonKeyDown}
         ref={buttonRef}
@@ -196,7 +196,7 @@ export default function ThemeToggle() {
       {open && (
         <div
           aria-label="Theme"
-          className="absolute right-0 top-full z-50 mt-2 w-40 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200/60"
+          className="absolute right-0 top-full z-50 mt-2 w-40 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-surface-card p-1 shadow-panel"
           role="menu"
         >
           {OPTIONS.map((option, index) => {
@@ -206,8 +206,8 @@ export default function ThemeToggle() {
             return (
               <button
                 aria-checked={selected}
-                className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                  selected ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700'
+                className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition hover:bg-surface-subtle ${
+                  selected ? 'bg-brand-50 text-brand-700' : 'text-fg-secondary'
                 }`}
                 key={option.value}
                 onClick={() => handleSelect(option)}

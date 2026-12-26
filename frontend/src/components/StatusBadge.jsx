@@ -1,17 +1,24 @@
 const STATUS_STYLES = {
-  pending: 'bg-amber-50 text-amber-700 ring-amber-200',
-  approved: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  rejected: 'bg-rose-50 text-rose-700 ring-rose-200',
-  suspended: 'bg-slate-100 text-slate-700 ring-slate-200',
+  pending: 'warning',
+  approved: 'success',
+  rejected: 'danger',
+  suspended: 'neutral',
+}
+
+const STATUS_CLASSES = {
+  warning: 'border-transparent bg-warning-soft text-warning',
+  success: 'border-transparent bg-success-soft text-success',
+  danger: 'border-transparent bg-danger-soft text-danger',
+  neutral: 'border-transparent bg-surface-subtle text-fg-secondary',
 }
 
 export default function StatusBadge({ status }) {
-  const style = STATUS_STYLES[status] ?? 'bg-slate-100 text-slate-700 ring-slate-200'
+  const tone = STATUS_STYLES[status] ?? 'neutral'
   const label = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown'
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${style}`}
+      className={`nx-badge ${STATUS_CLASSES[tone]}`}
     >
       {label}
     </span>

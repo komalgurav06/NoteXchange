@@ -2,8 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { fetchRegistrations } from '../../api/admin'
 import { ApiError } from '../../api/client'
+import Alert from '../../components/Alert'
 import StatusBadge from '../../components/StatusBadge'
+import {
+  Card,
+  EmptyState,
+  PageContainer,
+  PageHeader,
+  Skeleton,
+} from '../../components/ui'
 import { departmentLabel, formatDateTime, semesterLabel } from '../../utils/format'
+import {
+  compactButtonClass,
+  filterChipClass,
+  secondaryButtonClass,
+} from '../../utils/styles'
 import RegistrationModal from './RegistrationModal'
 
 const STATUS_TABS = [
@@ -148,33 +161,27 @@ export default function Registrations() {
   const total = meta.total || 0
 
   return (
-    <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-            Admin panel
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-            Student registrations
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Review pending accounts, verify college ID cards and manage student access.
-          </p>
-        </div>
+    <PageContainer className="space-y-6 px-0" size="admin">
+      <PageHeader
+        actions={
+          <div className="nx-stat min-w-48">
+            <p className="nx-stat__label">
+              {STATUS_TABS.find((tab) => tab.value === status)?.label}
+            </p>
+            <p className="nx-stat__value">{total}</p>
+          </div>
+        }
+        compact
+        description="Review pending accounts, verify college ID cards and manage student access."
+        eyebrow="Admin panel"
+        title="Student registrations"
+      />
 
-        <div className="inline-flex w-fit items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            {STATUS_TABS.find((tab) => tab.value === status)?.label}
-          </span>
-          <span className="text-2xl font-black text-slate-950">{total}</span>
-        </div>
-      </div>
-
-      <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-4 sm:px-6">
+      <Card className="nx-panel--flush min-w-0">
+        <div className="border-b border-line px-4 sm:px-6">
           <nav
             aria-label="Registration status"
-            className="-mb-px flex gap-1 overflow-x-auto"
+            className="nx-tabs gap-2 overflow-x-auto border-b-0"
           >
             {STATUS_TABS.map((tab) => {
               const active = tab.value === status
@@ -182,11 +189,7 @@ export default function Registrations() {
               return (
                 <button
                   aria-current={active ? 'page' : undefined}
-                  className={`shrink-0 border-b-2 px-3 py-3.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${
-                    active
-                      ? 'border-indigo-600 text-indigo-700'
-                      : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
-                  }`}
+                  className={`${filterChipClass(active)} shrink-0 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2`}
                   key={tab.value}
                   onClick={() => updateParams({ nextStatus: tab.value, nextPage: 1 })}
                   type="button"
@@ -199,47 +202,42 @@ export default function Registrations() {
         </div>
 
         {notice && (
-          <div className="mx-4 mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 sm:mx-6">
-            <p aria-live="polite" role="status">
+          <div className="nx-alert nx-alert--success mx-4 mt-4 sm:mx-6">
+            <p aria-live="polite" className="font-semibold" role="status">
               {notice}
             </p>
           </div>
         )}
 
         {loading && (
-          <div
-            className="flex items-center justify-center gap-3 px-4 py-16 text-sm text-slate-600"
-            role="status"
-          >
-            <span
-              aria-hidden="true"
-              className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600"
-            />
-            Loading registrations...
+          <div className="space-y-3 px-4 py-8 sm:px-6" role="status">
+            <div className="flex flex-wrap items-center gap-3">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 w-40" />
+            </div>
+            <p className="text-sm text-fg-secondary">Loading registrations...</p>
           </div>
         )}
 
         {!loading && error && (
           <div className="px-4 py-12 sm:px-6">
-            <div
-              className="mx-auto max-w-lg rounded-2xl border border-rose-200 bg-rose-50 px-5 py-5 text-center"
-              role="alert"
-            >
-              <p className="text-sm font-medium text-rose-800">{error}</p>
-              <button
-                className="mt-4 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
-                onClick={loadList}
-                type="button"
-              >
-                Try again
-              </button>
-            </div>
+            <Alert className="mx-auto max-w-lg text-center" variant="error">
+              {error}
+              <div className="mt-4">
+                <button className={secondaryButtonClass} onClick={loadList} type="button">
+                  Try again
+                </button>
+              </div>
+            </Alert>
           </div>
         )}
 
         {!loading && !error && registrations.length === 0 && (
-          <div className="px-4 py-16 text-center sm:px-6">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-slate-400">
+          <EmptyState
+            className="nx-empty--compact m-4 sm:m-6"
+            description="There is nothing to review in this tab right now."
+            icon={
               <svg
                 aria-hidden="true"
                 className="h-7 w-7"
@@ -255,21 +253,16 @@ export default function Registrations() {
                 <path d="M20 8v6" />
                 <path d="M23 11h-6" />
               </svg>
-            </span>
-            <h2 className="mt-4 text-lg font-bold text-slate-950">
-              No {status} registrations
-            </h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-              There is nothing to review in this tab right now.
-            </p>
-          </div>
+            }
+            title={`No ${status} registrations`}
+          />
         )}
 
         {!loading && !error && registrations.length > 0 && (
           <>
-            <div className="hidden overflow-x-auto md:block">
-              <table className="min-w-full divide-y divide-slate-200">
-                <thead className="bg-slate-50">
+            <div className="nx-table-wrap">
+              <table className="nx-table">
+                <thead>
                   <tr>
                     {[
                       'Name',
@@ -282,7 +275,7 @@ export default function Registrations() {
                       '',
                     ].map((heading) => (
                       <th
-                        className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 first:pl-6 last:pr-6"
+                        className="first:pl-6 last:pr-6"
                         key={heading || 'actions'}
                         scope="col"
                       >
@@ -292,29 +285,29 @@ export default function Registrations() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {registrations.map((registration) => (
                     <tr
-                      className="cursor-pointer transition hover:bg-indigo-50/40"
+                      className="cursor-pointer transition hover:bg-surface-subtle"
                       key={registration.id}
                       onClick={() => setSelected(registration)}
                     >
-                      <td className="whitespace-nowrap py-4 pl-6 pr-4 text-sm font-semibold text-slate-950">
+                      <td className="whitespace-nowrap py-4 pl-6 pr-4 font-semibold text-fg">
                         {registration.name}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-fg-secondary">
                         {registration.email}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-fg-secondary">
                         {registration.enrollment_number || '—'}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-fg-secondary">
                         {departmentLabel(registration.department)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-fg-secondary">
                         {semesterLabel(registration.semester)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-fg-secondary">
                         {formatDateTime(registration.created_at)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
@@ -322,7 +315,7 @@ export default function Registrations() {
                       </td>
                       <td className="whitespace-nowrap py-4 pl-4 pr-6 text-right">
                         <button
-                          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                          className={`${compactButtonClass} focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2`}
                           onClick={(event) => {
                             event.stopPropagation()
                             setSelected(registration)
@@ -338,20 +331,20 @@ export default function Registrations() {
               </table>
             </div>
 
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="nx-list border-t border-line p-4 md:hidden">
               {registrations.map((registration) => (
                 <button
-                  className="block w-full px-4 py-4 text-left transition hover:bg-indigo-50/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
+                  className="nx-list-item w-full text-left transition focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                   key={registration.id}
                   onClick={() => setSelected(registration)}
                   type="button"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-slate-950">
+                      <p className="truncate text-sm font-bold text-fg">
                         {registration.name}
                       </p>
-                      <p className="truncate text-xs text-slate-500">
+                      <p className="truncate text-xs text-fg-muted">
                         {registration.email}
                       </p>
                     </div>
@@ -360,26 +353,26 @@ export default function Registrations() {
 
                   <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                     <div>
-                      <dt className="font-medium text-slate-500">Enrollment</dt>
-                      <dd className="mt-0.5 font-semibold text-slate-800">
+                      <dt className="font-semibold text-fg-muted">Enrollment</dt>
+                      <dd className="mt-0.5 font-semibold text-fg">
                         {registration.enrollment_number || '—'}
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-medium text-slate-500">Semester</dt>
-                      <dd className="mt-0.5 font-semibold text-slate-800">
+                      <dt className="font-semibold text-fg-muted">Semester</dt>
+                      <dd className="mt-0.5 font-semibold text-fg">
                         {semesterLabel(registration.semester)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-medium text-slate-500">Department</dt>
-                      <dd className="mt-0.5 font-semibold text-slate-800">
+                      <dt className="font-semibold text-fg-muted">Department</dt>
+                      <dd className="mt-0.5 font-semibold text-fg">
                         {departmentLabel(registration.department)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-medium text-slate-500">Registered</dt>
-                      <dd className="mt-0.5 font-semibold text-slate-800">
+                      <dt className="font-semibold text-fg-muted">Registered</dt>
+                      <dd className="mt-0.5 font-semibold text-fg">
                         {formatDateTime(registration.created_at)}
                       </dd>
                     </div>
@@ -388,14 +381,14 @@ export default function Registrations() {
               ))}
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <p className="text-xs text-slate-500">
+            <div className="nx-pagination">
+              <p className="nx-hint">
                 Page {meta.current_page || page} of {lastPage}
                 {total > 0 ? ` · ${total} registration${total === 1 ? '' : 's'}` : ''}
               </p>
-              <div className="flex gap-2">
+              <div className="nx-toolbar">
                 <button
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`${secondaryButtonClass} px-4 py-2`}
                   disabled={loading || page <= 1}
                   onClick={() => updateParams({ nextPage: page - 1 })}
                   type="button"
@@ -403,7 +396,7 @@ export default function Registrations() {
                   Previous
                 </button>
                 <button
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`${secondaryButtonClass} px-4 py-2`}
                   disabled={loading || page >= lastPage}
                   onClick={() => updateParams({ nextPage: page + 1 })}
                   type="button"
@@ -414,7 +407,7 @@ export default function Registrations() {
             </div>
           </>
         )}
-      </div>
+      </Card>
 
       {selected && (
         <RegistrationModal
@@ -425,6 +418,6 @@ export default function Registrations() {
           registration={selected}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }

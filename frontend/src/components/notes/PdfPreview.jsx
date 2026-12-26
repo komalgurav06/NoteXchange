@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchNoteFile } from '../../api/notes'
 import { messageForError } from '../../utils/errors'
-import { secondaryButtonClass } from '../../utils/styles'
+import { linkButtonClass, secondaryButtonClass } from '../../utils/styles'
 
 export default function PdfPreview({ noteId }) {
   const [retryKey, setRetryKey] = useState(0)
@@ -49,18 +49,18 @@ export default function PdfPreview({ noteId }) {
   if (state.status === 'loading') {
     return (
       <div
-        className="flex min-h-80 animate-pulse items-center justify-center rounded-2xl border border-slate-200 bg-slate-100"
+        className="flex min-h-80 animate-pulse items-center justify-center rounded-card border border-line bg-surface-subtle"
         role="status"
       >
-        <span className="text-sm font-medium text-slate-500">Loading PDF preview...</span>
+        <span className="text-sm font-medium text-fg-muted">Loading PDF preview...</span>
       </div>
     )
   }
 
   if (state.status === 'error') {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5" role="alert">
-        <p className="text-sm font-medium text-rose-700">{state.error}</p>
+      <div className="nx-alert nx-alert--error" role="alert">
+        <p className="text-sm font-medium text-danger">{state.error}</p>
         <button
           className={`${secondaryButtonClass} mt-3`}
           onClick={() => setRetryKey((value) => value + 1)}
@@ -75,13 +75,13 @@ export default function PdfPreview({ noteId }) {
   return (
     <div>
       <iframe
-        className="nx-keep-white h-[65vh] min-h-80 w-full rounded-2xl border border-slate-200 bg-white"
+        className="nx-keep-white h-[65vh] min-h-80 w-full rounded-card border border-line bg-surface-card"
         src={state.url}
         title="PDF preview"
       />
-      <div className="mt-2 flex justify-end">
+      <div className="mt-3 flex justify-end">
         <a
-          className="text-sm font-semibold text-indigo-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          className={linkButtonClass}
           href={state.url}
           rel="noreferrer"
           target="_blank"

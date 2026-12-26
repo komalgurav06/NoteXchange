@@ -1,16 +1,32 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { landingPathFor } from '../auth/landing'
 import { useAuth } from '../auth/useAuth'
+import BackgroundPattern from '../components/BackgroundPattern'
+import Footer from '../components/Footer'
+import Logo from '../components/Logo'
+import MobileNav from '../components/MobileNav'
 import NotificationBell from '../components/notifications/NotificationBell'
 import ThemeToggle from '../components/ThemeToggle'
-import { adminLinks, navClass, studentLinks } from './navigation'
+import { PageContainer, UserMenu } from '../components/ui'
+import { adminLinks, navClass, studentLinks, userMenuLinks } from './navigation'
 
 export default function AppLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [loggingOut, setLoggingOut] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
+  const menuButtonRef = useRef(null)
   const links = user?.role === 'super_admin' ? adminLinks : studentLinks
+
+  const mobileLinks = [
+    ...links,
+    ...userMenuLinks.filter(
+      (item) => !links.some((link) => link.to === item.to),
+    ),
+  ]
+
+  const closeNav = useCallback(() => setNavOpen(false), [])
 
   async function handleLogout() {
     setLoggingOut(true)
@@ -19,35 +35,22 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <div className="relative isolate flex min-h-screen flex-col bg-surface-page">
+      <BackgroundPattern variant="app" />
+
+      <header className="nx-header">
+        <PageContainer className="nx-header__inner">
           <Link
-            className="flex items-center gap-2 rounded-lg text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+            aria-label="NoteXchange home"
+            className="flex min-w-0 items-center rounded-md"
             to={landingPathFor(user)}
           >
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/20">
-              <svg
-                aria-hidden="true"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.8"
-                viewBox="0 0 24 24"
-              >
-                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" />
-                <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20" />
-                <path d="M9 7h7" />
-              </svg>
-            </span>
-            <span className="text-lg font-bold tracking-tight">NoteXchange</span>
+            <Logo size={36} variant="horizontal" />
           </Link>
 
           <nav
             aria-label="Main navigation"
-            className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto"
+            className="hidden flex-1 items-center justify-center gap-1 lg:flex"
           >
             {links.map((link) => (
               <NavLink
@@ -64,24 +67,73 @@ export default function AppLayout() {
           <div className="flex items-center gap-2">
             <NotificationBell />
             <ThemeToggle />
-            <span className="hidden max-w-36 truncate text-sm font-semibold text-slate-700 sm:block">
-              {user?.name}
-            </span>
+            <div className="hidden lg:block">
+              <UserMenu
+                items={userMenuLinks}
+                loggingOut={loggingOut}
+                name={user?.name}
+                onLogout={handleLogout}
+              />
+            </div>
             <button
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              aria-controls="app-mobile-nav"
+              aria-expanded={navOpen}
+              aria-haspopup="dialog"
+              aria-label="Open navigation"
+              className="nx-btn nx-btn-icon lg:hidden"
+              onClick={() => setNavOpen(true)}
+              ref={menuButtonRef}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.8"
+                viewBox="0 0 24 24"
+              >
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+          </div>
+        </PageContainer>
+      </header>
+
+      <main className="relative z-10 flex-1 py-8 lg:py-10">
+        <PageContainer>
+          <Outlet />
+        </PageContainer>
+      </main>
+
+      <Footer className="relative z-10" />
+
+      <MobileNav
+        footer={
+          <>
+            <p className="text-xs text-fg-muted">Signed in as {user?.name}</p>
+            <ThemeToggle />
+            <button
+              className="nx-btn nx-btn-secondary w-full justify-start"
               disabled={loggingOut}
-              onClick={handleLogout}
+              onClick={async () => {
+                closeNav()
+                await handleLogout()
+              }}
               type="button"
             >
               {loggingOut ? 'Logging out...' : 'Logout'}
             </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        <Outlet />
-      </main>
+          </>
+        }
+        id="app-mobile-nav"
+        label="Main navigation"
+        links={mobileLinks}
+        onClose={closeNav}
+        open={navOpen}
+        triggerRef={menuButtonRef}
+      />
     </div>
   )
 }

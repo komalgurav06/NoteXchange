@@ -4,6 +4,7 @@ import { fetchNotifications } from '../api/notifications'
 import NotificationItem from '../components/notifications/NotificationItem'
 import NotificationSkeleton from '../components/notifications/NotificationSkeleton'
 import Pagination from '../components/Pagination'
+import { Card, EmptyState, PageContainer, PageHeader } from '../components/ui'
 import { useNotificationActions } from '../notifications/useNotificationActions'
 import { useNotifications } from '../notifications/useNotifications'
 import Alert from '../components/Alert'
@@ -158,28 +159,23 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-            Inbox
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-            Notifications
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Updates about your account, notes and requests.
-          </p>
-        </div>
-        <button
-          className={`${secondaryButtonClass} self-start`}
-          disabled={unreadCount === 0 || markingAll}
-          onClick={handleMarkAll}
-          type="button"
-        >
-          {markingAll ? 'Marking...' : 'Mark all as read'}
-        </button>
-      </div>
+    <PageContainer className="min-w-0 px-0">
+      <PageHeader
+        compact
+        actions={
+          <button
+            className={`${secondaryButtonClass} self-start`}
+            disabled={unreadCount === 0 || markingAll}
+            onClick={handleMarkAll}
+            type="button"
+          >
+            {markingAll ? 'Marking...' : 'Mark all as read'}
+          </button>
+        }
+        description="Updates about your account, notes and requests."
+        eyebrow="Inbox"
+        title="Notifications"
+      />
 
       {actionError && (
         <div className="mt-5">
@@ -187,10 +183,10 @@ export default function NotificationsPage() {
         </div>
       )}
 
-      <section className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <Card className="nx-panel--flush mt-6">
         <div
           aria-label="Notification filters"
-          className="flex gap-1 border-b border-slate-200 px-3 py-3 sm:px-4"
+          className="nx-tabs px-3 py-2 sm:px-4"
           role="tablist"
           onKeyDown={handleTabKeyDown}
         >
@@ -201,11 +197,7 @@ export default function NotificationsPage() {
             <button
               aria-controls="notification-list-panel"
               aria-selected={tab.selected}
-              className={`rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                tab.selected
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-              }`}
+              className="nx-tab focus-visible:ring-2 focus-visible:ring-brand-500"
               id={`notifications-tab-${tab.key}`}
               key={tab.key}
               onClick={() =>
@@ -227,7 +219,7 @@ export default function NotificationsPage() {
           aria-labelledby={
             unreadOnly ? 'notifications-tab-unread' : 'notifications-tab-all'
           }
-          className="px-3 py-4 sm:px-4"
+          className="nx-panel__body"
           id="notification-list-panel"
           role="tabpanel"
         >
@@ -241,19 +233,16 @@ export default function NotificationsPage() {
           )}
 
           {!loading && !error && items.length === 0 && (
-            <div className="px-4 py-16 text-center">
-              <h2 className="text-lg font-bold text-slate-950">
-                You are all caught up.
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                There is nothing to show here right now.
-              </p>
-            </div>
+            <EmptyState
+              className="nx-empty--compact border-0"
+              description="There is nothing to show here right now."
+              title="You are all caught up."
+            />
           )}
 
           {!loading && error && (
-            <div className="px-4 py-12 text-center" role="alert">
-              <p className="text-sm font-medium text-rose-700">{error}</p>
+            <div className="py-6 text-center" role="alert">
+              <p className="nx-field-error">{error}</p>
               <button
                 className={`${secondaryButtonClass} mt-4`}
                 onClick={() => {
@@ -269,9 +258,9 @@ export default function NotificationsPage() {
           )}
 
           {!loading && !error && items.length > 0 && (
-            <ul className="space-y-2">
+            <ul className="nx-list">
               {items.map((notification) => (
-                <li key={notification.id}>
+                <li className="min-w-0" key={notification.id}>
                   <NotificationItem
                     notification={notification}
                     onSelect={handleSelect}
@@ -295,7 +284,7 @@ export default function NotificationsPage() {
             page={page}
           />
         )}
-      </section>
-    </div>
+      </Card>
+    </PageContainer>
   )
 }

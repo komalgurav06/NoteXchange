@@ -1,10 +1,11 @@
+import { Badge } from './ui'
 import { ratingSummary } from '../utils/notes'
 
 function Star({ filled, index }) {
   return (
     <svg
       aria-hidden="true"
-      className={`h-4 w-4 ${filled ? 'text-amber-400' : 'text-slate-300'}`}
+      className={`h-4 w-4 ${filled ? 'text-warning' : 'text-fg-muted'}`}
       fill="currentColor"
       viewBox="0 0 20 20"
     >
@@ -19,7 +20,7 @@ export default function StarRating({ note, showLabel = true }) {
   const filledStars = Math.round(summary.average)
 
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <Badge className="gap-1.5 px-2.5 py-1">
       <span
         aria-label={
           summary.count > 0
@@ -34,10 +35,10 @@ export default function StarRating({ note, showLabel = true }) {
         ))}
       </span>
       {showLabel && (
-        <span className="text-xs font-medium text-slate-600">
+        <span className="text-xs font-semibold text-fg-secondary">
           {summary.count > 0 ? summary.label : 'No ratings yet'}
         </span>
       )}
-    </span>
+    </Badge>
   )
 }

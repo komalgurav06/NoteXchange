@@ -63,15 +63,15 @@ export default function UpvoteButton({ request, onUpdate, onRefresh, compact = f
 
   const padding = compact ? 'px-3 py-2' : 'px-4 py-3'
   const activeClass = upvoted
-    ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
-    : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700'
+    ? 'border-brand-200 bg-brand-50 text-brand-700'
+    : 'border-line-strong bg-surface-card text-fg-secondary hover:border-brand-200 hover:text-brand-700'
 
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex min-w-0 flex-col items-center gap-1">
       <button
         aria-label={upvoted ? 'Remove upvote' : 'Upvote this request'}
         aria-pressed={upvoted}
-        className={`inline-flex items-center gap-2 rounded-xl border font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${padding} ${activeClass}`}
+        className={`nx-btn inline-flex items-center gap-2 rounded-lg border font-semibold shadow-sm transition focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${padding} ${activeClass}`}
         disabled={busy || isMine || !isOpen}
         onClick={handleClick}
         title={disabledReason || (upvoted ? 'Remove your upvote' : 'Upvote this request')}
@@ -94,11 +94,11 @@ export default function UpvoteButton({ request, onUpdate, onRefresh, compact = f
       </button>
 
       {disabledReason ? (
-        <span className="max-w-40 text-center text-[11px] font-medium text-slate-500">
+        <span className="max-w-40 text-center text-xs font-medium text-fg-muted">
           {disabledReason}
         </span>
       ) : (
-        <span className="text-[11px] font-medium text-slate-500">
+        <span className="text-xs font-medium text-fg-muted">
           {upvoted ? 'Upvoted' : 'Upvote'}
         </span>
       )}

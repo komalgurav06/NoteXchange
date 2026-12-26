@@ -11,6 +11,7 @@ import RequestSkeleton from '../../components/requests/RequestSkeleton'
 import RequestStatusBadge from '../../components/requests/RequestStatusBadge'
 import RequestTaxonomyChips from '../../components/requests/RequestTaxonomyChips'
 import UpvoteButton from '../../components/requests/UpvoteButton'
+import { Card, PageHeader } from '../../components/ui'
 import { messageForError } from '../../utils/errors'
 import { formatDateTime } from '../../utils/format'
 import { isObjectId } from '../../utils/notes'
@@ -137,7 +138,7 @@ export default function RequestDetail() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="w-full min-w-0">
         <RequestSkeleton />
         <div className="mt-4">
           <RequestSkeleton />
@@ -148,9 +149,9 @@ export default function RequestDetail() {
 
   if (notFound) {
     return (
-      <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-950">Request not found</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+      <div className="nx-panel mx-auto max-w-2xl px-6 py-16 text-center">
+        <h1 className="text-2xl font-bold text-fg">Request not found</h1>
+        <p className="mt-2 text-sm leading-6 text-fg-secondary">
           This request does not exist or is no longer available.
         </p>
         <Link className={`${secondaryButtonClass} mt-6`} to="/requests">
@@ -162,11 +163,11 @@ export default function RequestDetail() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl rounded-3xl border border-rose-200 bg-rose-50 px-6 py-14 text-center" role="alert">
-        <h1 className="text-xl font-bold text-rose-900">Unable to load this request</h1>
-        <p className="mt-2 text-sm font-medium text-rose-800">{error}</p>
+      <div className="nx-panel mx-auto max-w-2xl border-danger bg-danger-soft px-6 py-14 text-center" role="alert">
+        <h1 className="text-xl font-bold text-danger">Unable to load this request</h1>
+        <p className="mt-2 text-sm font-medium text-danger">{error}</p>
         <button
-          className="mt-5 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+          className={`${secondaryButtonClass} mt-5`}
           onClick={refresh}
           type="button"
         >
@@ -186,9 +187,9 @@ export default function RequestDetail() {
   const canClose = isOpen && isMine
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="w-full min-w-0">
       <Link
-        className="inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-slate-600 transition hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+        className="nx-link-button"
         to="/requests"
       >
         <svg
@@ -210,20 +211,8 @@ export default function RequestDetail() {
         {notice && <Alert variant="success">{notice}</Alert>}
       </div>
 
-      <article className="mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <RequestStatusBadge status={request.status} />
-              <span className="text-xs text-slate-500">
-                Requested {formatDateTime(request.created_at)}
-              </span>
-            </div>
-            <h1 className="mt-3 whitespace-pre-wrap text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              {request.topic}
-            </h1>
-          </div>
-
+      <PageHeader
+        actions={
           <UpvoteButton
             onRefresh={refresh}
             onUpdate={(updates) =>
@@ -231,36 +220,41 @@ export default function RequestDetail() {
             }
             request={request}
           />
+        }
+        compact
+        description={`Requested by ${request.requester?.name ?? 'Unknown student'}`}
+        eyebrow="Notes request"
+        title={<span className="whitespace-pre-wrap">{request.topic}</span>}
+      >
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <RequestStatusBadge status={request.status} />
+          <span className="nx-hint">Requested {formatDateTime(request.created_at)}</span>
         </div>
+      </PageHeader>
 
-        <div className="mt-5">
-          <RequestTaxonomyChips request={request} />
-        </div>
+      <Card className="mt-6 p-5 sm:p-7">
+        <RequestTaxonomyChips request={request} />
 
         {request.description ? (
-          <p className="mt-5 whitespace-pre-wrap text-sm leading-7 text-slate-700">
+          <p className="mt-5 whitespace-pre-wrap text-sm leading-7 text-fg-secondary">
             {request.description}
           </p>
         ) : (
-          <p className="mt-5 text-sm italic leading-6 text-slate-500">
+          <p className="mt-5 text-sm italic leading-6 text-fg-muted">
             No description was provided.
           </p>
         )}
 
-        <dl className="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+        <dl className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Requested by
-            </dt>
-            <dd className="mt-1 text-sm font-semibold text-slate-800">
+            <dt className="nx-stat__label">Requested by</dt>
+            <dd className="mt-1 text-sm font-semibold text-fg">
               {request.requester?.name ?? 'Unknown student'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Current status
-            </dt>
-            <dd className="mt-1 text-sm font-semibold text-slate-800">
+            <dt className="nx-stat__label">Current status</dt>
+            <dd className="mt-1 text-sm font-semibold text-fg">
               {requestStatusLabel(request.status)}
               {request.fulfilled_at ? ` · ${formatDateTime(request.fulfilled_at)}` : ''}
             </dd>
@@ -268,12 +262,12 @@ export default function RequestDetail() {
         </dl>
 
         {request.status === 'fulfilled' && request.fulfilled_note?.id && (
-          <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4">
-            <p className="text-sm font-semibold text-emerald-900">
+          <div className="mt-5 rounded-lg border border-success bg-success-soft px-5 py-4">
+            <p className="text-sm font-semibold text-success">
               Fulfilled by this note
             </p>
             <Link
-              className="mt-1 inline-block font-semibold text-emerald-800 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+              className="nx-link-button mt-1"
               to={`/notes/${request.fulfilled_note.id}`}
             >
               {request.fulfilled_note.title}
@@ -281,7 +275,7 @@ export default function RequestDetail() {
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
+        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5">
           {canClose && (
             <button
               className={secondaryButtonClass}
@@ -304,12 +298,12 @@ export default function RequestDetail() {
             </button>
           )}
           {!canClose && !isSuperAdmin && (
-            <p className="text-xs text-slate-500">
+            <p className="nx-hint">
               Only the requester can close a request.
             </p>
           )}
         </div>
-      </article>
+      </Card>
 
       {isOpen && !isMine && (
         <FulfillPanel onFulfilled={handleFulfilled} request={request} />

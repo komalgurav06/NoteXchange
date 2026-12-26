@@ -1,3 +1,4 @@
+import { Chip } from '../../components/ui'
 import { departmentLabel, semesterLabel } from '../../utils/format'
 
 export default function RequestTaxonomyChips({ request }) {
@@ -12,13 +13,10 @@ export default function RequestTaxonomyChips({ request }) {
   }
 
   return (
-    <ul aria-label="Request course details" className="mt-3 flex flex-wrap gap-1.5">
+    <ul aria-label="Request course details" className="flex min-w-0 flex-wrap gap-1.5">
       {chips.map((chip) => (
-        <li
-          className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
-          key={chip}
-        >
-          {chip}
+        <li className="min-w-0" key={chip}>
+          <Chip className="max-w-full truncate">{chip}</Chip>
         </li>
       ))}
     </ul>

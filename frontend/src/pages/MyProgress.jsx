@@ -5,6 +5,7 @@ import { fetchMyLeaderboard } from '../api/leaderboard'
 import { useAuth } from '../auth/useAuth'
 import Alert from '../components/Alert'
 import BadgeChip from '../components/BadgeChip'
+import { Card, EmptyState, PageContainer, PageHeader, Skeleton } from '../components/ui'
 import { messageForError } from '../utils/errors'
 import { departmentLabel, formatDateTime } from '../utils/format'
 import { formatDate, formatNumber, isObjectId } from '../utils/notes'
@@ -13,10 +14,10 @@ import { secondaryButtonClass } from '../utils/styles'
 
 function RankValue({ value }) {
   if (!value) {
-    return <p className="mt-1.5 text-lg font-bold text-slate-950">Not ranked yet</p>
+    return <p className="nx-stat__value text-lg font-bold text-fg">Not ranked yet</p>
   }
 
-  return <p className="mt-1.5 text-3xl font-bold text-slate-950">#{formatNumber(value)}</p>
+  return <p className="nx-stat__value">{`#${formatNumber(value)}`}</p>
 }
 
 function RelatedLink({ item }) {
@@ -26,7 +27,7 @@ function RelatedLink({ item }) {
   if (isObjectId(note?.id)) {
     return (
       <Link
-        className="font-semibold text-indigo-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+        className="nx-link-button break-words focus-visible:ring-2 focus-visible:ring-brand-500"
         to={`/notes/${note.id}`}
       >
         {note.title || 'Open note'}
@@ -37,7 +38,7 @@ function RelatedLink({ item }) {
   if (isObjectId(request?.id)) {
     return (
       <Link
-        className="font-semibold text-indigo-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+        className="nx-link-button break-words focus-visible:ring-2 focus-visible:ring-brand-500"
         to={`/requests/${request.id}`}
       >
         {request.topic || 'Open request'}
@@ -45,7 +46,7 @@ function RelatedLink({ item }) {
     )
   }
 
-  return <span className="text-slate-500">—</span>
+  return <span className="text-fg-muted">—</span>
 }
 
 export default function MyProgress() {
@@ -159,28 +160,23 @@ export default function MyProgress() {
   }
 
   return (
-    <div>
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-            Your activity
-          </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
-            My progress
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Points, badges and recent activity from sharing notes with your classmates.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link className={secondaryButtonClass} to="/leaderboard">
-            View leaderboard
-          </Link>
-          <button className={secondaryButtonClass} onClick={refresh} type="button">
-            Refresh
-          </button>
-        </div>
-      </section>
+    <PageContainer className="min-w-0 px-0">
+      <PageHeader
+        compact
+        actions={
+          <>
+            <Link className={secondaryButtonClass} to="/leaderboard">
+              View leaderboard
+            </Link>
+            <button className={secondaryButtonClass} onClick={refresh} type="button">
+              Refresh
+            </button>
+          </>
+        }
+        description="Points, badges and recent activity from sharing notes with your classmates."
+        eyebrow="Your activity"
+        title="My progress"
+      />
 
       {progressError && (
         <div className="mt-6">
@@ -192,31 +188,29 @@ export default function MyProgress() {
       )}
 
       {progressLoading ? (
-        <div aria-hidden="true" className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div aria-hidden="true" className="nx-stat-grid mt-6">
           {Array.from({ length: 3 }, (_, index) => (
-            <div className="h-28 animate-pulse rounded-3xl border border-slate-200 bg-white" key={index} />
+            <div className="nx-stat h-28" key={index}>
+              <Skeleton className="h-full w-full rounded-xl" />
+            </div>
           ))}
         </div>
       ) : (
         !progressError && (
-          <section aria-label="Points summary" className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-3xl border border-indigo-200 bg-indigo-50 p-5 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">
-                Total points
-              </p>
-              <p className="mt-1.5 text-3xl font-bold text-slate-950">
+          <section aria-label="Points summary" className="nx-stat-grid mt-6">
+            <div className="nx-stat border-brand-500 bg-brand-50">
+              <p className="nx-stat__label text-brand-700">Total points</p>
+              <p className="nx-stat__value text-fg">
                 {formatNumber(progress?.points_total ?? 0)}
               </p>
-              <p className="mt-1 text-xs font-medium text-indigo-700">All-time score</p>
+              <p className="nx-stat__hint text-brand-700">All-time score</p>
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                College rank
-              </p>
+            <div className="nx-stat">
+              <p className="nx-stat__label">College rank</p>
               <RankValue value={progress?.college_rank} />
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="nx-stat">
+              <p className="nx-stat__label">
                 {departmentLabel(user?.department) === '—'
                   ? 'Department rank'
                   : `${departmentLabel(user?.department)} rank`}
@@ -228,221 +222,243 @@ export default function MyProgress() {
       )}
 
       <section aria-labelledby="how-points-work" className="mt-8">
-        <h2 className="text-lg font-bold text-slate-950" id="how-points-work">
-          How points work
-        </h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-sm font-bold text-slate-950">Upload original notes</p>
-            <p className="mt-1 text-2xl font-bold text-indigo-600">+{POINTS.noteUpload}</p>
-            <p className="mt-1 text-xs text-slate-500">Per published original upload.</p>
+        <Card>
+          <div className="nx-panel-head">
+            <h2 className="nx-panel-title" id="how-points-work">
+              How points work
+            </h2>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-sm font-bold text-slate-950">Receive ratings</p>
-            <p className="mt-1 text-2xl font-bold text-indigo-600">
-              +{POINTS.rating.highPoints} / +{POINTS.rating.midPoints}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              From {POINTS.rating.highValueMin}-star and {POINTS.rating.midValue}-star ratings,
-              capped at {POINTS.rating.capPerNote} points per note.
-            </p>
+          <div className="nx-panel__body">
+            <div className="nx-stat-grid">
+              <div className="nx-stat">
+                <p className="font-semibold text-fg">Upload original notes</p>
+                <p className="mt-2 text-2xl font-bold text-brand-700">+{POINTS.noteUpload}</p>
+                <p className="nx-hint mt-2">Per published original upload.</p>
+              </div>
+              <div className="nx-stat">
+                <p className="font-semibold text-fg">Receive ratings</p>
+                <p className="mt-2 text-2xl font-bold text-brand-700">
+                  +{POINTS.rating.highPoints} / +{POINTS.rating.midPoints}
+                </p>
+                <p className="nx-hint mt-2">
+                  From {POINTS.rating.highValueMin}-star and {POINTS.rating.midValue}-star ratings,
+                  capped at {POINTS.rating.capPerNote} points per note.
+                </p>
+              </div>
+              <div className="nx-stat">
+                <p className="font-semibold text-fg">Fulfill a request</p>
+                <p className="mt-2 text-2xl font-bold text-brand-700">+{POINTS.requestFulfilled}</p>
+                <p className="nx-hint mt-2">
+                  When your note fulfills a classmate request.
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-sm font-bold text-slate-950">Fulfill a request</p>
-            <p className="mt-1 text-2xl font-bold text-indigo-600">+{POINTS.requestFulfilled}</p>
-            <p className="mt-1 text-xs text-slate-500">When your note fulfills a classmate request.</p>
-          </div>
-        </div>
+        </Card>
       </section>
 
       <section aria-labelledby="badge-catalog" className="mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-slate-950" id="badge-catalog">
-              Badges
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Earned badges appear first. Locked badges show how to unlock them.
+        <Card>
+          <div className="nx-panel-head">
+            <div>
+              <h2 className="nx-panel-title" id="badge-catalog">
+                Badges
+              </h2>
+              <p className="nx-panel-subtitle">
+                Earned badges appear first. Locked badges show how to unlock them.
+              </p>
+            </div>
+            <p aria-live="polite" className="nx-hint font-semibold text-brand-700">
+              {earnedBadges.length} earned
             </p>
           </div>
-          <p aria-live="polite" className="text-sm font-semibold text-slate-700">
-            {earnedBadges.length} earned
-          </p>
-        </div>
-
-        {badgesError && (
-          <div className="mt-4">
-            <Alert variant="warning">{badgesError}</Alert>
-          </div>
-        )}
-
-        {badgesLoading ? (
-          <div aria-hidden="true" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }, (_, index) => (
-              <div className="h-32 animate-pulse rounded-3xl border border-slate-200 bg-white" key={index} />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {badges.map((badge) => {
-              const earned = earnedCodes.has(badge.code)
-              const awarded = earnedBadges.find((item) => item.code === badge.code)
-
-              return (
-                <div
-                  className="flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
-                  key={badge.code}
-                >
-                  <BadgeChip badge={badge} earned={earned} />
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{badge.description}</p>
-                  <p className="mt-2 text-xs font-semibold text-indigo-600">
-                    {badge.how_to_earn || 'Keep contributing to unlock this badge.'}
-                  </p>
-                  <p className="mt-auto pt-3 text-xs text-slate-500">
-                    {earned
-                      ? `Earned ${awarded?.awarded_at ? formatDate(awarded.awarded_at) : 'previously'}`
-                      : 'Locked'}
-                  </p>
-                </div>
-              )
-            })}
-          </div>
-        )}
-
-        {earnedBadges.length > 0 && badges.length === 0 && !badgesLoading && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {earnedBadges.map((badge) => (
-              <div className="rounded-2xl border border-slate-200 bg-white p-3" key={badge.code}>
-                <BadgeChip badge={badge} />
-                {badge.awarded_at && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Earned {formatDate(badge.awarded_at)}
-                  </p>
-                )}
+          <div className="nx-panel__body">
+            {badgesError && (
+              <div className="mb-4">
+                <Alert variant="warning">{badgesError}</Alert>
               </div>
-            ))}
+            )}
+
+            {badgesLoading ? (
+              <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <div className="nx-stat h-32" key={index}>
+                    <Skeleton className="h-full w-full rounded-xl" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {badges.map((badge) => {
+                  const earned = earnedCodes.has(badge.code)
+                  const awarded = earnedBadges.find((item) => item.code === badge.code)
+
+                  return (
+                    <div
+                      className={`nx-stat flex h-full flex-col ${earned ? 'border-brand-500 bg-brand-50' : ''}`}
+                      key={badge.code}
+                    >
+                      <BadgeChip badge={badge} earned={earned} />
+                      <p className="mt-3 text-sm leading-6 text-fg-secondary">
+                        {badge.description}
+                      </p>
+                      <p className="nx-hint mt-2 font-semibold text-brand-700">
+                        {badge.how_to_earn || 'Keep contributing to unlock this badge.'}
+                      </p>
+                      <p className="nx-hint mt-auto pt-3">
+                        {earned
+                          ? `Earned ${awarded?.awarded_at ? formatDate(awarded.awarded_at) : 'previously'}`
+                          : 'Locked'}
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            {earnedBadges.length > 0 && badges.length === 0 && !badgesLoading && (
+              <div className="nx-toolbar mt-4">
+                {earnedBadges.map((badge) => (
+                  <div className="nx-stat p-3" key={badge.code}>
+                    <BadgeChip badge={badge} />
+                    {badge.awarded_at && (
+                      <p className="nx-hint mt-2">
+                        Earned {formatDate(badge.awarded_at)}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </Card>
       </section>
 
       <section aria-labelledby="points-breakdown" className="mt-8">
-        <h2 className="text-lg font-bold text-slate-950" id="points-breakdown">
-          Points breakdown
-        </h2>
-        {progressLoading || progressError ? null : breakdown.length === 0 ? (
-          <div className="mt-3 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-            <p className="text-sm text-slate-600">No points recorded yet.</p>
+        <Card>
+          <div className="nx-panel-head">
+            <h2 className="nx-panel-title" id="points-breakdown">
+              Points breakdown
+            </h2>
           </div>
-        ) : (
-          <div className="mt-3 space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            {breakdown.map((item) => {
-              const width = Math.max(4, (Math.abs(item.points) / maxBreakdown) * 100)
+          {progressLoading || progressError ? null : breakdown.length === 0 ? (
+            <EmptyState
+              className="nx-empty--compact m-4 border-0"
+              description="No points recorded yet."
+            />
+          ) : (
+            <div className="nx-panel__body space-y-4">
+              {breakdown.map((item) => {
+                const width = Math.max(4, (Math.abs(item.points) / maxBreakdown) * 100)
 
-              return (
-                <div key={item.reason}>
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="font-medium text-slate-700">{reasonLabel(item.reason)}</span>
-                    <span
-                      className={`font-bold ${item.points >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
-                    >
-                      {formatPoints(item.points)}
-                    </span>
+                return (
+                  <div key={item.reason}>
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="font-medium text-fg-secondary">{reasonLabel(item.reason)}</span>
+                      <span
+                        className={`font-bold ${item.points >= 0 ? 'text-success' : 'text-danger'}`}
+                      >
+                        {formatPoints(item.points)}
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-subtle">
+                      <div
+                        className={`h-full rounded-full ${item.points >= 0 ? 'bg-brand-500' : 'bg-danger'}`}
+                        style={{ width: `${width}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className={`h-full rounded-full ${item.points >= 0 ? 'bg-indigo-600' : 'bg-rose-600'}`}
-                      style={{ width: `${width}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
+                )
+              })}
+            </div>
+          )}
+        </Card>
       </section>
 
       <section aria-labelledby="points-history" className="mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-slate-950" id="points-history">
-              Recent activity
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Your last {POINTS.me.historyLimit} point entries.
-            </p>
+        <Card className="nx-panel--flush">
+          <div className="nx-panel-head">
+            <div>
+              <h2 className="nx-panel-title" id="points-history">
+                Recent activity
+              </h2>
+              <p className="nx-panel-subtitle">
+                Your last {POINTS.me.historyLimit} point entries.
+              </p>
+            </div>
           </div>
-        </div>
+          {progressLoading || progressError ? null : history.length === 0 ? (
+            <EmptyState
+              className="nx-empty--compact m-4 border-0"
+              description="No activity recorded yet."
+            />
+          ) : (
+            <>
+              <div className="nx-table-wrap hidden md:block">
+                <table className="nx-table">
+                  <caption className="sr-only">Recent points history</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Reason</th>
+                      <th scope="col">Related item</th>
+                      <th scope="col">Date</th>
+                      <th className="text-right" scope="col">Points</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.map((item, index) => (
+                      <tr key={`${item.created_at ?? 'entry'}-${index}`}>
+                        <td className="font-medium text-fg-secondary">
+                          {reasonLabel(item.reason)}
+                        </td>
+                        <td>
+                          <RelatedLink item={item} />
+                        </td>
+                        <td className="text-fg-muted">
+                          {formatDateTime(item.created_at)}
+                        </td>
+                        <td
+                          className={`text-right font-bold ${
+                            Number(item.points) >= 0 ? 'text-success' : 'text-danger'
+                          }`}
+                        >
+                          {formatPoints(item.points)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-        {progressLoading || progressError ? null : history.length === 0 ? (
-          <div className="mt-3 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-            <p className="text-sm text-slate-600">No activity recorded yet.</p>
-          </div>
-        ) : (
-          <>
-            <div className="mt-3 hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm md:block">
-              <table className="w-full border-collapse text-left text-sm">
-                <caption className="sr-only">Recent points history</caption>
-                <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="px-5 py-3" scope="col">Reason</th>
-                    <th className="px-5 py-3" scope="col">Related item</th>
-                    <th className="px-5 py-3" scope="col">Date</th>
-                    <th className="px-5 py-3 text-right" scope="col">Points</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {history.map((item, index) => (
-                    <tr key={`${item.created_at ?? 'entry'}-${index}`}>
-                      <td className="px-5 py-3 font-medium text-slate-700">
-                        {reasonLabel(item.reason)}
-                      </td>
-                      <td className="px-5 py-3">
-                        <RelatedLink item={item} />
-                      </td>
-                      <td className="px-5 py-3 text-slate-500">
-                        {formatDateTime(item.created_at)}
-                      </td>
-                      <td
-                        className={`px-5 py-3 text-right font-bold ${
-                          Number(item.points) >= 0 ? 'text-emerald-700' : 'text-rose-700'
+              <ul aria-label="Recent points history" className="nx-list m-4 md:hidden">
+                {history.map((item, index) => (
+                  <li
+                    className="nx-list-item"
+                    key={`${item.created_at ?? 'entry'}-${index}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="break-words font-semibold text-fg">{reasonLabel(item.reason)}</p>
+                      <p
+                        className={`shrink-0 font-bold ${
+                          Number(item.points) >= 0 ? 'text-success' : 'text-danger'
                         }`}
                       >
                         {formatPoints(item.points)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <ul aria-label="Recent points history" className="mt-3 grid gap-3 md:hidden">
-              {history.map((item, index) => (
-                <li
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-                  key={`${item.created_at ?? 'entry'}-${index}`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="font-semibold text-slate-950">{reasonLabel(item.reason)}</p>
-                    <p
-                      className={`font-bold ${
-                        Number(item.points) >= 0 ? 'text-emerald-700' : 'text-rose-700'
-                      }`}
-                    >
-                      {formatPoints(item.points)}
+                      </p>
+                    </div>
+                    <p className="nx-hint mt-2">
+                      {formatDateTime(item.created_at)}
                     </p>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {formatDateTime(item.created_at)}
-                  </p>
-                  <div className="mt-2 text-sm">
-                    <RelatedLink item={item} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+                    <div className="mt-2 break-words text-sm">
+                      <RelatedLink item={item} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Card>
       </section>
-    </div>
+    </PageContainer>
   )
 }

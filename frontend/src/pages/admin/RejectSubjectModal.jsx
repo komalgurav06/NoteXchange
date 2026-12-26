@@ -5,7 +5,7 @@ import Alert from '../../components/Alert'
 import FieldError from '../../components/FieldError'
 import Modal from '../../components/Modal'
 import { messageForError } from '../../utils/errors'
-import { fieldClass, secondaryButtonClass } from '../../utils/styles'
+import { dangerButtonClass, fieldClass, secondaryButtonClass } from '../../utils/styles'
 
 export default function RejectSubjectModal({ subject, onClose, onSaved }) {
   const [reason, setReason] = useState('')
@@ -61,42 +61,40 @@ export default function RejectSubjectModal({ subject, onClose, onSaved }) {
   return (
     <Modal labelledBy="reject-subject-title" onClose={onClose} open>
       <form noValidate onSubmit={handleSubmit}>
-        <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
-          <h2 className="text-lg font-bold text-slate-950" id="reject-subject-title">
-            Reject subject suggestion
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Explain why this suggestion is being rejected. The student will be notified.
-          </p>
+        <div className="nx-modal__header">
+          <div>
+            <p className="nx-eyebrow">Suggestion review</p>
+            <h2 className="nx-modal__title" id="reject-subject-title">
+              Reject subject suggestion
+            </h2>
+            <p className="nx-modal__description">
+              Explain why this suggestion is being rejected. The student will be notified.
+            </p>
+          </div>
         </div>
 
-        <div className="px-5 py-5 sm:px-6">
+        <div className="nx-modal__body space-y-5">
           {error && (
-            <Alert className="mb-5" variant="error">
+            <Alert variant="error">
               {error}
             </Alert>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Suggestion
-            </p>
-            <p className="mt-1 text-sm font-semibold text-slate-900">
+          <div className="nx-panel nx-panel__body">
+            <p className="nx-stat__label">Suggestion</p>
+            <p className="mt-1 font-semibold text-fg">
               {subject?.name || 'Unnamed subject'}
             </p>
           </div>
 
-          <div className="mt-5">
-            <label
-              className="block text-sm font-semibold text-slate-800"
-              htmlFor="reject-reason"
-            >
+          <div className="nx-field">
+            <label className="nx-label" htmlFor="reject-reason">
               Rejection reason
             </label>
             <textarea
               aria-describedby={fieldError ? 'reject-reason-error' : 'reject-reason-hint'}
               aria-invalid={Boolean(fieldError)}
-              className={`mt-1.5 ${fieldClass(Boolean(fieldError))}`}
+              className={fieldClass(Boolean(fieldError))}
               data-autofocus
               id="reject-reason"
               maxLength={300}
@@ -109,16 +107,16 @@ export default function RejectSubjectModal({ subject, onClose, onSaved }) {
               rows={4}
               value={reason}
             />
-            <div className="mt-1.5 flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
               <FieldError id="reject-reason-error" message={fieldError} />
-              <p className="shrink-0 text-xs text-slate-500" id="reject-reason-hint">
+              <p className="nx-hint shrink-0" id="reject-reason-hint">
                 {reason.length}/300
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <div className="nx-modal__footer sm:flex-row">
           <button
             className={secondaryButtonClass}
             disabled={saving}
@@ -128,7 +126,7 @@ export default function RejectSubjectModal({ subject, onClose, onSaved }) {
             Cancel
           </button>
           <button
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${dangerButtonClass} focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2`}
             disabled={saving}
             type="submit"
           >

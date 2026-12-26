@@ -225,26 +225,25 @@ export default function CreateRequestDialog({
       open={open}
     >
       <form onSubmit={handleSubmit}>
-        <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
-          <h2
-            className="text-xl font-bold tracking-tight text-slate-950"
-            id="create-request-title"
-          >
-            Request notes
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Tell classmates what you are looking for. Fields marked with * are required.
-          </p>
+        <div className="nx-modal__header">
+          <div className="min-w-0">
+            <h2 className="nx-modal__title" id="create-request-title">
+              Request notes
+            </h2>
+            <p className="nx-modal__description">
+              Tell classmates what you are looking for. Fields marked with * are required.
+            </p>
+          </div>
         </div>
 
-        <div className="space-y-4 px-5 py-5 sm:px-6">
-          <div aria-live="polite" className="space-y-3">
+        <div className="nx-modal__body space-y-5">
+          <div aria-live="polite" className="nx-list">
             {status && <Alert variant={status.variant}>{status.text}</Alert>}
 
             {created?.id && (
-              <p className="text-sm font-medium text-slate-700">
+              <p className="text-sm font-medium text-fg-secondary">
                 <Link
-                  className="font-semibold text-indigo-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                  className="nx-link-button"
                   onClick={onClose}
                   to={`/requests/${created.id}`}
                 >
@@ -254,9 +253,9 @@ export default function CreateRequestDialog({
             )}
 
             {duplicate?.id && (
-              <div className="rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
-                <p className="font-semibold">{duplicate.topic}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
+              <div className="nx-panel border-brand-200 bg-brand-50 p-4 text-sm text-fg-secondary">
+                <p className="font-semibold text-fg">{duplicate.topic}</p>
+                <div className="nx-toolbar mt-3">
                   <Link
                     className={secondaryButtonClass}
                     onClick={onClose}
@@ -277,17 +276,14 @@ export default function CreateRequestDialog({
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="request-department"
-              >
+          <div className="nx-form-grid">
+            <div className="nx-field">
+              <label className="nx-label" htmlFor="request-department">
                 Department *
               </label>
               <select
                 aria-invalid={Boolean(errors.department_id)}
-                className={`mt-1.5 ${fieldClass(Boolean(errors.department_id))}`}
+                className={fieldClass(Boolean(errors.department_id))}
                 data-autofocus=""
                 disabled={departmentsLoading}
                 id="request-department"
@@ -319,16 +315,13 @@ export default function CreateRequestDialog({
               />
             </div>
 
-            <div>
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="request-semester"
-              >
+            <div className="nx-field">
+              <label className="nx-label" htmlFor="request-semester">
                 Semester *
               </label>
               <select
                 aria-invalid={Boolean(errors.semester_id)}
-                className={`mt-1.5 ${fieldClass(Boolean(errors.semester_id))}`}
+                className={fieldClass(Boolean(errors.semester_id))}
                 disabled={!departmentId}
                 id="request-semester"
                 onChange={(event) => {
@@ -354,17 +347,14 @@ export default function CreateRequestDialog({
               <FieldError id="request-semester-error" message={errors.semester_id} />
             </div>
 
-            <div>
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="request-subject"
-              >
+            <div className="nx-field">
+              <label className="nx-label" htmlFor="request-subject">
                 Subject *
               </label>
               <select
                 aria-describedby={noSubjects ? 'request-subject-hint' : undefined}
                 aria-invalid={Boolean(errors.subject_id)}
-                className={`mt-1.5 ${fieldClass(Boolean(errors.subject_id))}`}
+                className={fieldClass(Boolean(errors.subject_id))}
                 disabled={!departmentId || !semesterId || subjectsLoading}
                 id="request-subject"
                 onChange={(event) => {
@@ -387,15 +377,12 @@ export default function CreateRequestDialog({
                 ))}
               </select>
               {noSubjects && (
-                <p
-                  className="mt-1.5 text-xs font-medium text-amber-700"
-                  id="request-subject-hint"
-                >
+                <p className="nx-hint text-warning" id="request-subject-hint">
                   No subjects are available for this semester.
                 </p>
               )}
               {subjectsError && (
-                <p className="mt-1.5 text-xs font-medium text-rose-600" role="alert">
+                <p className="nx-field-error" role="alert">
                   {subjectsError}
                 </p>
               )}
@@ -403,20 +390,17 @@ export default function CreateRequestDialog({
             </div>
           </div>
 
-          <div>
+          <div className="nx-field">
             <div className="flex items-center justify-between gap-3">
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="request-topic"
-              >
+              <label className="nx-label" htmlFor="request-topic">
                 Topic *
               </label>
-              <span className="text-xs text-slate-500">{topic.length}/150</span>
+              <span className="nx-hint">{topic.length}/150</span>
             </div>
             <input
               aria-describedby={errors.topic ? 'request-topic-error' : undefined}
               aria-invalid={Boolean(errors.topic)}
-              className={`mt-1.5 ${fieldClass(Boolean(errors.topic))}`}
+              className={fieldClass(Boolean(errors.topic))}
               id="request-topic"
               maxLength={150}
               onChange={(event) => {
@@ -430,20 +414,17 @@ export default function CreateRequestDialog({
             <FieldError id="request-topic-error" message={errors.topic} />
           </div>
 
-          <div>
+          <div className="nx-field">
             <div className="flex items-center justify-between gap-3">
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="request-description"
-              >
+              <label className="nx-label" htmlFor="request-description">
                 Description (optional)
               </label>
-              <span className="text-xs text-slate-500">{description.length}/500</span>
+              <span className="nx-hint">{description.length}/500</span>
             </div>
             <textarea
               aria-describedby={errors.description ? 'request-description-error' : undefined}
               aria-invalid={Boolean(errors.description)}
-              className={`mt-1.5 ${fieldClass(Boolean(errors.description))}`}
+              className={fieldClass(Boolean(errors.description))}
               id="request-description"
               maxLength={500}
               onChange={(event) => {
@@ -461,7 +442,7 @@ export default function CreateRequestDialog({
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4 sm:px-6">
+        <div className="nx-modal__footer">
           <button
             className={secondaryButtonClass}
             disabled={busy}

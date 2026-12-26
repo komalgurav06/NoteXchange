@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { fieldClass } from '../utils/styles'
+import { Badge } from './ui'
+import { dangerTextButtonClass, fieldClass, secondaryButtonClass } from '../utils/styles'
 
 const MAX_TAGS = 10
 const MAX_TAG_LENGTH = 30
@@ -50,11 +51,11 @@ export default function TagInput({ tags, onChange, error, disabled = false }) {
   const message = error || localError
 
   return (
-    <div>
-      <label className="block text-sm font-semibold text-slate-800" htmlFor="tags">
+    <div className="nx-field nx-field--full">
+      <label className="nx-label" htmlFor="tags">
         Tags
       </label>
-      <div className="mt-1.5 flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           aria-describedby={message ? 'tags-error' : 'tags-hint'}
           aria-invalid={Boolean(message)}
@@ -72,7 +73,7 @@ export default function TagInput({ tags, onChange, error, disabled = false }) {
           value={value}
         />
         <button
-          className="shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className={`${secondaryButtonClass} shrink-0`}
           disabled={disabled || !value.trim()}
           onClick={() => addTag(value)}
           type="button"
@@ -84,43 +85,42 @@ export default function TagInput({ tags, onChange, error, disabled = false }) {
       {tags.length > 0 && (
         <ul aria-label="Selected tags" className="mt-2 flex flex-wrap gap-2">
           {tags.map((tag) => (
-            <li
-              className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-100"
-              key={tag}
-            >
-              {tag}
-              <button
-                aria-label={`Remove tag ${tag}`}
-                className="rounded-full p-0.5 text-indigo-500 transition hover:bg-indigo-100 hover:text-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                disabled={disabled}
-                onClick={() => onChange(tags.filter((item) => item !== tag))}
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="h-3 w-3"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2.5"
-                  viewBox="0 0 24 24"
+            <li key={tag}>
+              <Badge className="gap-1 py-1 pl-2.5 pr-1" tone="brand">
+                <span className="max-w-40 truncate">{tag}</span>
+                <button
+                  aria-label={`Remove tag ${tag}`}
+                  className={`${dangerTextButtonClass} h-6 w-6 rounded-full p-0 focus-visible:ring-2 focus-visible:ring-brand-500`}
+                  disabled={disabled}
+                  onClick={() => onChange(tags.filter((item) => item !== tag))}
+                  type="button"
                 >
-                  <path d="M18 6 6 18" />
-                  <path d="m6 6 12 12" />
-                </svg>
-              </button>
+                  <svg
+                    aria-hidden="true"
+                    className="h-3 w-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </Badge>
             </li>
           ))}
         </ul>
       )}
 
       {message ? (
-        <p className="mt-1.5 text-sm font-medium text-rose-600" id="tags-error" role="alert">
+        <p className="nx-field-error" id="tags-error" role="alert">
           {message}
         </p>
       ) : (
-        <p className="mt-1.5 text-xs text-slate-500" id="tags-hint">
+        <p className="nx-hint" id="tags-hint">
           Up to {MAX_TAGS} tags, {MAX_TAG_LENGTH} characters each. Press Enter or comma to
           add. {tags.length}/{MAX_TAGS} used.
         </p>

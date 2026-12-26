@@ -1,19 +1,33 @@
-export const inputBaseClass =
-  'w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-950 shadow-sm transition placeholder:text-slate-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500'
+export const inputBaseClass = 'nx-input disabled:cursor-not-allowed'
 
-export const primaryButtonClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-indigo-400'
+export const primaryButtonClass = 'nx-btn nx-btn-primary'
 
-export const secondaryButtonClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60'
+export const secondaryButtonClass = 'nx-btn nx-btn-secondary'
 
-export const dangerButtonClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60'
+export const dangerButtonClass = 'nx-btn nx-btn-danger'
+
+export const ghostButtonClass = 'nx-btn nx-btn-ghost'
+
+export const iconButtonClass = 'nx-btn nx-btn-icon'
+
+export const linkButtonClass = 'nx-link-button'
+
+export const textButtonClass = 'nx-text-button'
+
+export const dangerTextButtonClass = 'nx-text-button nx-text-button--danger'
+
+export const compactButtonClass = 'nx-btn nx-btn-secondary px-3 py-1.5 text-xs'
+
+export const compactPrimaryButtonClass = 'nx-btn nx-btn-primary px-3 py-1.5 text-xs'
+
+export const compactDangerButtonClass = 'nx-btn nx-btn-danger px-3 py-1.5 text-xs'
 
 export function fieldClass(hasError) {
   return `${inputBaseClass} ${
-    hasError
-      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
-      : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20'
-  }`
+    hasError ? 'border-danger focus:border-danger' : ''
+  }`.trim()
+}
+
+export function filterChipClass(active = false) {
+  return `nx-filter-chip ${active ? 'nx-filter-chip--active' : ''}`.trim()
 }

@@ -147,50 +147,50 @@ export default function SubjectFormModal({
   return (
     <Modal labelledBy={titleId} onClose={onClose} open>
       <form noValidate onSubmit={handleSubmit}>
-        <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
-          <h2 className="text-lg font-bold text-slate-950" id={titleId}>
-            {editing ? 'Edit subject' : 'Create subject'}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {editing
-              ? 'Update the display name, description or availability of this subject.'
-              : 'Add a subject directly to a department and semester.'}
-          </p>
+        <div className="nx-modal__header">
+          <div>
+            <p className="nx-eyebrow">
+              {editing ? 'Catalog update' : 'New catalog entry'}
+            </p>
+            <h2 className="nx-modal__title" id={titleId}>
+              {editing ? 'Edit subject' : 'Create subject'}
+            </h2>
+            <p className="nx-modal__description">
+              {editing
+                ? 'Update the display name, description or availability of this subject.'
+                : 'Add a subject directly to a department and semester.'}
+            </p>
+          </div>
         </div>
 
-        <div className="max-h-[65vh] overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="nx-modal__body max-h-[65vh] overflow-y-auto">
           {error && (
             <Alert className="mb-5" variant="error">
               {error}
             </Alert>
           )}
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="nx-form-grid">
             {editing ? (
               <>
-                <div>
-                  <p className="text-sm font-semibold text-slate-800">Subject code</p>
-                  <p className="mt-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-semibold text-slate-700">
+                <div className="nx-field">
+                  <p className="nx-label">Subject code</p>
+                  <p className="rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-sm font-semibold text-fg">
                     {subject?.code || 'Not set'}
                   </p>
-                  <p className="mt-1.5 text-xs text-slate-500">
-                    Codes cannot be changed after creation.
-                  </p>
+                  <p className="nx-hint">Codes cannot be changed after creation.</p>
                 </div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-800">Placement</p>
-                  <p className="mt-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-700">
+                <div className="nx-field">
+                  <p className="nx-label">Placement</p>
+                  <p className="rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-sm text-fg">
                     Fixed to the original department and semester.
                   </p>
                 </div>
               </>
             ) : (
               <>
-                <div>
-                  <label
-                    className="block text-sm font-semibold text-slate-800"
-                    htmlFor="subject-department"
-                  >
+                <div className="nx-field">
+                  <label className="nx-label" htmlFor="subject-department">
                     Department
                   </label>
                   <select
@@ -198,7 +198,7 @@ export default function SubjectFormModal({
                       fieldErrors.department_id ? 'subject-department-error' : undefined
                     }
                     aria-invalid={Boolean(fieldErrors.department_id)}
-                    className={`mt-1.5 ${fieldClass(Boolean(fieldErrors.department_id))}`}
+                    className={fieldClass(Boolean(fieldErrors.department_id))}
                     id="subject-department"
                     name="department_id"
                     onChange={handleChange}
@@ -217,11 +217,8 @@ export default function SubjectFormModal({
                   />
                 </div>
 
-                <div>
-                  <label
-                    className="block text-sm font-semibold text-slate-800"
-                    htmlFor="subject-semester"
-                  >
+                <div className="nx-field">
+                  <label className="nx-label" htmlFor="subject-semester">
                     Semester
                   </label>
                   <select
@@ -229,7 +226,7 @@ export default function SubjectFormModal({
                       fieldErrors.semester_id ? 'subject-semester-error' : undefined
                     }
                     aria-invalid={Boolean(fieldErrors.semester_id)}
-                    className={`mt-1.5 ${fieldClass(Boolean(fieldErrors.semester_id))}`}
+                    className={fieldClass(Boolean(fieldErrors.semester_id))}
                     disabled={!form.department_id}
                     id="subject-semester"
                     name="semester_id"
@@ -251,17 +248,14 @@ export default function SubjectFormModal({
                   />
                 </div>
 
-                <div className="sm:col-span-2">
-                  <label
-                    className="block text-sm font-semibold text-slate-800"
-                    htmlFor="subject-code"
-                  >
+                <div className="nx-field nx-field--full">
+                  <label className="nx-label" htmlFor="subject-code">
                     Subject code
                   </label>
                   <input
                     aria-describedby="subject-code-hint"
                     aria-invalid={Boolean(fieldErrors.code)}
-                    className={`mt-1.5 ${fieldClass(Boolean(fieldErrors.code))}`}
+                    className={fieldClass(Boolean(fieldErrors.code))}
                     id="subject-code"
                     maxLength={30}
                     name="code"
@@ -272,7 +266,7 @@ export default function SubjectFormModal({
                   />
                   <FieldError id="subject-code-error" message={fieldErrors.code?.[0]} />
                   {!fieldErrors.code && (
-                    <p className="mt-1.5 text-xs text-slate-500" id="subject-code-hint">
+                    <p className="nx-hint" id="subject-code-hint">
                       Letters, numbers and hyphens only.
                     </p>
                   )}
@@ -280,17 +274,14 @@ export default function SubjectFormModal({
               </>
             )}
 
-            <div className="sm:col-span-2">
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="subject-name"
-              >
+            <div className="nx-field nx-field--full">
+              <label className="nx-label" htmlFor="subject-name">
                 Subject name
               </label>
               <input
                 aria-describedby={fieldErrors.name ? 'subject-name-error' : undefined}
                 aria-invalid={Boolean(fieldErrors.name)}
-                className={`mt-1.5 ${fieldClass(Boolean(fieldErrors.name))}`}
+                className={fieldClass(Boolean(fieldErrors.name))}
                 id="subject-name"
                 maxLength={255}
                 name="name"
@@ -301,11 +292,8 @@ export default function SubjectFormModal({
               <FieldError id="subject-name-error" message={fieldErrors.name?.[0]} />
             </div>
 
-            <div className="sm:col-span-2">
-              <label
-                className="block text-sm font-semibold text-slate-800"
-                htmlFor="subject-description"
-              >
+            <div className="nx-field nx-field--full">
+              <label className="nx-label" htmlFor="subject-description">
                 Description (optional)
               </label>
               <textarea
@@ -313,7 +301,7 @@ export default function SubjectFormModal({
                   fieldErrors.description ? 'subject-description-error' : undefined
                 }
                 aria-invalid={Boolean(fieldErrors.description)}
-                className={`mt-1.5 ${fieldClass(Boolean(fieldErrors.description))}`}
+                className={fieldClass(Boolean(fieldErrors.description))}
                 id="subject-description"
                 maxLength={1000}
                 name="description"
@@ -328,30 +316,28 @@ export default function SubjectFormModal({
             </div>
 
             {editing && (
-              <div className="sm:col-span-2">
-                <label className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                  <input
-                    checked={form.is_active}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
-                    name="is_active"
-                    onChange={handleChange}
-                    type="checkbox"
-                  />
-                  <span>
-                    <span className="block text-sm font-semibold text-slate-900">
-                      Active subject
-                    </span>
-                    <span className="block text-xs text-slate-500">
-                      Inactive subjects are not available to students when uploading.
-                    </span>
+              <label className="nx-field--full flex items-center gap-3 rounded-xl border border-line bg-surface-subtle px-4 py-3">
+                <input
+                  checked={form.is_active}
+                  className="h-4 w-4 rounded border-line-strong accent-brand-600 focus:ring-brand-500"
+                  name="is_active"
+                  onChange={handleChange}
+                  type="checkbox"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-fg">
+                    Active subject
                   </span>
-                </label>
-              </div>
+                  <span className="block text-xs text-fg-muted">
+                    Inactive subjects are not available to students when uploading.
+                  </span>
+                </span>
+              </label>
             )}
           </div>
         </div>
 
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <div className="nx-modal__footer sm:flex-row">
           <button
             className={secondaryButtonClass}
             disabled={saving}

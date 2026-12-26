@@ -10,6 +10,20 @@ import {
 } from '../../utils/notifications'
 import NotificationIcon from './NotificationIcon'
 
+const ACCENT_CLASSES = {
+  registration_approved: 'bg-success-soft text-success ring-success',
+  registration_rejected: 'bg-danger-soft text-danger ring-danger',
+  request_fulfilled: 'bg-brand-50 text-brand-700 ring-brand-200',
+  request_removed: 'bg-danger-soft text-danger ring-danger',
+  comment_reply: 'bg-warning-soft text-warning ring-warning',
+  subject_approved: 'bg-success-soft text-success ring-success',
+  subject_rejected: 'bg-danger-soft text-danger ring-danger',
+  user_suspended: 'bg-warning-soft text-warning ring-warning',
+  report_resolved: 'bg-success-soft text-success ring-success',
+  note_hidden: 'bg-warning-soft text-warning ring-warning',
+  note_restored: 'bg-brand-50 text-brand-700 ring-brand-200',
+}
+
 export default function NotificationItem({
   compact = false,
   itemRef,
@@ -24,19 +38,21 @@ export default function NotificationItem({
   const body = notificationBody(notification)
   const createdAt = notification?.created_at
   const label = `${title}${unread ? ', unread' : ''}`
+  const accentClass =
+    ACCENT_CLASSES[notification?.type] ?? 'bg-surface-subtle text-fg-secondary ring-line'
 
-  const itemClass = `flex w-full gap-3 rounded-xl border-l-2 px-3 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${
-    compact ? 'text-sm' : 'text-base'
+  const itemClass = `nx-list-item flex w-full gap-3 text-left text-fg transition focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card ${
+    compact ? 'p-3 text-sm' : 'p-4 text-base'
   } ${
     unread
-      ? 'border-indigo-600 bg-indigo-50/70 hover:bg-indigo-100/70'
-      : 'border-transparent bg-white hover:bg-slate-50'
+      ? 'border-brand-500 bg-brand-50 hover:bg-brand-100'
+      : 'bg-surface-card hover:bg-surface-subtle'
   }`
 
   const content = (
     <>
       <span
-        className={`grid ${compact ? 'h-8 w-8' : 'h-11 w-11'} shrink-0 place-items-center rounded-full ring-1 ring-inset ${meta.accent}`}
+        className={`grid ${compact ? 'h-9 w-9' : 'h-11 w-11'} shrink-0 place-items-center rounded-full ring-1 ring-inset ${accentClass}`}
       >
         <NotificationIcon
           className={compact ? 'h-4 w-4' : 'h-5 w-5'}
@@ -46,26 +62,26 @@ export default function NotificationItem({
       <span className="min-w-0 flex-1">
         <span className="flex items-start justify-between gap-2">
           <span
-            className={`${compact ? 'text-sm' : 'text-base'} font-semibold text-slate-950`}
+            className={`${compact ? 'text-sm' : 'text-base'} break-words font-semibold text-fg`}
           >
             {title}
           </span>
           {unread && (
             <span
               aria-hidden="true"
-              className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-600"
+              className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500"
             />
           )}
         </span>
         {body && (
           <span
-            className={`mt-1 block line-clamp-2 whitespace-pre-wrap break-words ${compact ? 'text-xs' : 'text-sm'} leading-5 text-slate-600`}
+            className={`mt-1 block line-clamp-2 whitespace-pre-wrap break-words ${compact ? 'text-xs' : 'text-sm'} leading-5 text-fg-secondary`}
           >
             {body}
           </span>
         )}
         <time
-          className="mt-1.5 block text-xs text-slate-500"
+          className="mt-1.5 block text-xs text-fg-muted"
           dateTime={isValidDateValue(createdAt) ? String(createdAt) : undefined}
           title={fullDateTime(createdAt)}
         >

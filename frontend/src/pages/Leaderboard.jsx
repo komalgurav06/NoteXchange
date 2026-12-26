@@ -8,6 +8,7 @@ import { useAuth } from '../auth/useAuth'
 import Alert from '../components/Alert'
 import BadgeChip from '../components/BadgeChip'
 import Pagination from '../components/Pagination'
+import { Badge, Card, EmptyState, PageContainer, PageHeader, Skeleton } from '../components/ui'
 import { messageForError } from '../utils/errors'
 import { departmentLabel } from '../utils/format'
 import { formatNumber, isObjectId, parsePage } from '../utils/notes'
@@ -265,11 +266,11 @@ export default function Leaderboard() {
 
   function rowClass(entry) {
     if (entry?.is_me) {
-      return 'bg-indigo-50 ring-1 ring-inset ring-indigo-200'
+      return 'bg-brand-50 ring-1 ring-inset ring-brand-500'
     }
 
     if (Number(entry?.rank) <= 5) {
-      return 'bg-amber-50'
+      return 'bg-warning-soft'
     }
 
     return ''
@@ -286,133 +287,134 @@ export default function Leaderboard() {
       : scopeLabel(filters.scope)
 
   return (
-    <div>
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-            Community
-          </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
-            Leaderboard
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            See who is sharing the most useful material, across the college, a department
-            or a subject.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link className={secondaryButtonClass} to="/my-progress">
-            My progress
-          </Link>
-          <button
-            className={secondaryButtonClass}
-            onClick={() => setReloadKey((value) => value + 1)}
-            type="button"
-          >
-            Refresh
-          </button>
-        </div>
-      </section>
-
-      <section
-        aria-label="Leaderboard filters"
-        className="mt-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
-      >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="block text-sm font-semibold text-slate-700">
-            Scope
-            <select
-              className={`${fieldClass(false)} mt-1.5`}
-              onChange={handleScopeChange}
-              value={filters.scope}
+    <PageContainer className="min-w-0 px-0">
+      <PageHeader
+        compact
+        actions={
+          <>
+            <Link className={secondaryButtonClass} to="/my-progress">
+              My progress
+            </Link>
+            <button
+              className={secondaryButtonClass}
+              onClick={() => setReloadKey((value) => value + 1)}
+              type="button"
             >
-              {SCOPE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              Refresh
+            </button>
+          </>
+        }
+        description="See who is sharing the most useful material, across the college, a department or a subject."
+        eyebrow="Community"
+        title="Leaderboard"
+      />
 
-          <label className="block text-sm font-semibold text-slate-700">
-            Period
-            <select
-              className={`${fieldClass(false)} mt-1.5`}
-              onChange={handlePeriodChange}
-              value={filters.period}
-            >
-              {PERIOD_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {filters.scope === 'department' && (
-            <label className="block text-sm font-semibold text-slate-700">
-              Department
-              <select
-                className={`${fieldClass(false)} mt-1.5`}
-                disabled={departmentsLoading || departments.length === 0}
-                onChange={(event) =>
-                  updateFilters({ department_id: event.target.value, page: 1 }, { resetPage: false })
-                }
-                value={filters.department_id}
-              >
-                <option value="">Choose a department</option>
-                {departments.map((department) => (
-                  <option key={department.id} value={department.id}>
-                    {departmentLabel(department)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
-          {filters.scope === 'subject' && (
-            <label className="block text-sm font-semibold text-slate-700">
-              Subject
-              <select
-                className={`${fieldClass(false)} mt-1.5`}
-                disabled={subjectsLoading || subjects.length === 0}
-                onChange={(event) =>
-                  updateFilters({ subject_id: event.target.value, page: 1 }, { resetPage: false })
-                }
-                value={filters.subject_id}
-              >
-                <option value="">Choose a subject</option>
-                {subjects.map((subject) => (
-                  <option key={subject.id} value={subject.id}>
-                    {subject.name}
-                    {subject.code ? ` (${subject.code})` : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button className={secondaryButtonClass} onClick={resetFilters} type="button">
-            Reset filters
-          </button>
-          <p aria-live="polite" className="text-xs text-slate-500">
-            {scopeText} · {periodLabel(filters.period)} · top {POINTS.leaderboard.perPage} per page
-          </p>
-        </div>
-
-        {departmentsError && (
-          <div className="mt-4">
-            <Alert variant="warning">{departmentsError}</Alert>
+      <section aria-label="Leaderboard filters" className="mt-6">
+        <Card>
+          <div className="nx-panel-head">
+            <div>
+              <h2 className="nx-panel-title">Refine the rankings</h2>
+              <p className="nx-panel-subtitle">Choose a scope, period and area.</p>
+            </div>
           </div>
-        )}
+          <div className="nx-panel__body">
+            <div className="nx-form-grid">
+              <label className="nx-field">
+                <span className="nx-label">Scope</span>
+                <select
+                  className={fieldClass(false)}
+                  onChange={handleScopeChange}
+                  value={filters.scope}
+                >
+                  {SCOPE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-        {subjectsError && (
-          <div className="mt-4">
-            <Alert variant="warning">{subjectsError}</Alert>
+              <label className="nx-field">
+                <span className="nx-label">Period</span>
+                <select
+                  className={fieldClass(false)}
+                  onChange={handlePeriodChange}
+                  value={filters.period}
+                >
+                  {PERIOD_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {filters.scope === 'department' && (
+                <label className="nx-field">
+                  <span className="nx-label">Department</span>
+                  <select
+                    className={fieldClass(false)}
+                    disabled={departmentsLoading || departments.length === 0}
+                    onChange={(event) =>
+                      updateFilters({ department_id: event.target.value, page: 1 }, { resetPage: false })
+                    }
+                    value={filters.department_id}
+                  >
+                    <option value="">Choose a department</option>
+                    {departments.map((department) => (
+                      <option key={department.id} value={department.id}>
+                        {departmentLabel(department)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {filters.scope === 'subject' && (
+                <label className="nx-field">
+                  <span className="nx-label">Subject</span>
+                  <select
+                    className={fieldClass(false)}
+                    disabled={subjectsLoading || subjects.length === 0}
+                    onChange={(event) =>
+                      updateFilters({ subject_id: event.target.value, page: 1 }, { resetPage: false })
+                    }
+                    value={filters.subject_id}
+                  >
+                    <option value="">Choose a subject</option>
+                    {subjects.map((subject) => (
+                      <option key={subject.id} value={subject.id}>
+                        {subject.name}
+                        {subject.code ? ` (${subject.code})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+
+            <div className="nx-toolbar mt-4 border-t border-line pt-4">
+              <button className={secondaryButtonClass} onClick={resetFilters} type="button">
+                Reset filters
+              </button>
+              <p aria-live="polite" className="nx-hint">
+                {scopeText} · {periodLabel(filters.period)} · top {POINTS.leaderboard.perPage} per page
+              </p>
+            </div>
+
+            {departmentsError && (
+              <div className="mt-4">
+                <Alert variant="warning">{departmentsError}</Alert>
+              </div>
+            )}
+
+            {subjectsError && (
+              <div className="mt-4">
+                <Alert variant="warning">{subjectsError}</Alert>
+              </div>
+            )}
           </div>
-        )}
+        </Card>
       </section>
 
       {validationMessage && (
@@ -437,13 +439,13 @@ export default function Leaderboard() {
       {!validationMessage && !error && (
         <section aria-label="Ranked students" className="mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p aria-live="polite" className="text-sm text-slate-600">
+            <p aria-live="polite" className="text-sm text-fg-secondary">
               {loading
                 ? 'Loading leaderboard...'
                 : `${formatNumber(meta.total)} ranked student${meta.total === 1 ? '' : 's'} in ${scopeText}`}
             </p>
             {!loading && (
-              <p className="text-sm font-semibold text-slate-700">
+              <p className="text-sm font-semibold text-fg">
                 {meta.my_rank
                   ? `You are #${formatNumber(meta.my_rank)} with ${formatNumber(meta.my_points)} points`
                   : 'You are not ranked in this view yet'}
@@ -452,129 +454,121 @@ export default function Leaderboard() {
           </div>
 
           {loading ? (
-            <div className="mt-4 space-y-3" aria-hidden="true">
+            <div aria-hidden="true" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 5 }, (_, index) => (
-                <div
-                  className="h-16 animate-pulse rounded-2xl border border-slate-200 bg-white"
-                  key={index}
-                />
+                <Skeleton className="h-16 rounded-2xl" key={index} />
               ))}
             </div>
           ) : entries.length === 0 ? (
-            <div className="mt-4 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-              <h2 className="text-lg font-bold text-slate-950">No ranked students yet</h2>
-              <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-                Points from uploaded notes, received ratings and fulfilled requests appear here.
-              </p>
-            </div>
+            <EmptyState
+              className="nx-empty--compact mt-4"
+              description="Points from uploaded notes, received ratings and fulfilled requests appear here."
+              title="No ranked students yet"
+            />
           ) : (
             <>
-              <div className="mt-4 hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm md:block">
-                <table className="w-full border-collapse text-left text-sm">
-                  <caption className="sr-only">
-                    {`${scopeText} leaderboard for ${periodLabel(filters.period)}`}
-                  </caption>
-                  <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    <tr>
-                      <th className="px-5 py-3" scope="col">Rank</th>
-                      <th className="px-5 py-3" scope="col">Student</th>
-                      <th className="px-5 py-3" scope="col">Department</th>
-                      <th className="px-5 py-3" scope="col">Notes</th>
-                      <th className="px-5 py-3" scope="col">Badges</th>
-                      <th className="px-5 py-3 text-right" scope="col">Points</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {entries.map((entry) => (
-                      <tr className={rowClass(entry)} key={entry.user?.id ?? entry.rank}>
-                        <td className="px-5 py-3">
-                          <div className="flex items-center gap-2">
-                            <span className="grid h-8 min-w-8 place-items-center rounded-full bg-slate-100 px-2 text-xs font-bold text-slate-700">
-                              #{entry.rank}
-                            </span>
-                            {Number(entry.rank) <= 5 && (
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-700">
-                                Top 5
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-5 py-3">
-                          <p className="font-semibold text-slate-950">
-                            {entry.user?.name || 'Unknown student'}
-                          </p>
-                          {entry.is_me && (
-                            <span className="text-xs font-bold text-indigo-600">You</span>
-                          )}
-                        </td>
-                        <td className="px-5 py-3 text-slate-600">
-                          {departmentLabel(entry.department)}
-                        </td>
-                        <td className="px-5 py-3 text-slate-600">
-                          {formatNumber(entry.notes_count)}
-                        </td>
-                        <td className="px-5 py-3">
-                          <div className="flex flex-wrap gap-1.5">
-                            {(entry.badges ?? []).length === 0 ? (
-                              <span className="text-xs text-slate-500">None yet</span>
-                            ) : (
-                              entry.badges.map((badge) => (
-                                <BadgeChip badge={badge} compact key={badge.code} />
-                              ))
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-5 py-3 text-right font-bold text-slate-950">
-                          {formatNumber(entry.points)}
-                        </td>
+              <Card className="nx-panel--flush mt-4 hidden md:block">
+                <div className="nx-table-wrap">
+                  <table className="nx-table">
+                    <caption className="sr-only">
+                      {`${scopeText} leaderboard for ${periodLabel(filters.period)}`}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Rank</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Notes</th>
+                        <th scope="col">Badges</th>
+                        <th className="text-right" scope="col">Points</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {entries.map((entry) => (
+                        <tr className={rowClass(entry)} key={entry.user?.id ?? entry.rank}>
+                          <td>
+                            <div className="flex items-center gap-2">
+                              <span className="grid h-8 min-w-8 place-items-center rounded-full bg-surface-subtle px-2 text-xs font-bold text-fg">
+                                #{entry.rank}
+                              </span>
+                              {Number(entry.rank) <= 5 && (
+                                <Badge tone="warning">Top 5</Badge>
+                              )}
+                            </div>
+                          </td>
+                          <td>
+                            <p className="font-semibold text-fg">
+                              {entry.user?.name || 'Unknown student'}
+                            </p>
+                            {entry.is_me && (
+                              <Badge tone="brand">You</Badge>
+                            )}
+                          </td>
+                          <td className="text-fg-secondary">
+                            {departmentLabel(entry.department)}
+                          </td>
+                          <td className="text-fg-secondary">
+                            {formatNumber(entry.notes_count)}
+                          </td>
+                          <td>
+                            <div className="nx-toolbar">
+                              {(entry.badges ?? []).length === 0 ? (
+                                <span className="text-xs text-fg-muted">None yet</span>
+                              ) : (
+                                entry.badges.map((badge) => (
+                                  <BadgeChip badge={badge} compact key={badge.code} />
+                                ))
+                              )}
+                            </div>
+                          </td>
+                          <td className="text-right font-bold text-fg">
+                            {formatNumber(entry.points)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
 
-              <ul aria-label="Ranked students" className="mt-4 grid gap-3 md:hidden">
+              <ul aria-label="Ranked students" className="nx-list mt-4 md:hidden">
                 {entries.map((entry) => (
                   <li
-                    className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${rowClass(entry)}`}
+                    className={`nx-list-item ${rowClass(entry)}`}
                     key={entry.user?.id ?? entry.rank}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-subtle text-xs font-bold text-fg">
                           #{entry.rank}
                         </span>
-                        <div>
-                          <p className="font-semibold text-slate-950">
+                        <div className="min-w-0">
+                          <p className="break-words font-semibold text-fg">
                             {entry.user?.name || 'Unknown student'}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-fg-muted">
                             {departmentLabel(entry.department)}
                           </p>
                         </div>
                       </div>
-                      <p className="text-right font-bold text-slate-950">
+                      <p className="shrink-0 text-right font-bold text-fg">
                         {formatNumber(entry.points)}
-                        <span className="block text-[11px] font-medium text-slate-500">points</span>
+                        <span className="block text-xs font-medium text-fg-muted">points</span>
                       </p>
                     </div>
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <div className="nx-toolbar mt-3">
                       {Number(entry.rank) <= 5 && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-700">
-                          Top 5
-                        </span>
+                        <Badge tone="warning">Top 5</Badge>
                       )}
                       {entry.is_me && (
-                        <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-indigo-700">
-                          You
-                        </span>
+                        <Badge tone="brand">You</Badge>
                       )}
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-fg-muted">
                         {formatNumber(entry.notes_count)} original notes
                       </span>
                     </div>
                     {(entry.badges ?? []).length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
+                      <div className="nx-toolbar mt-3">
                         {entry.badges.map((badge) => (
                           <BadgeChip badge={badge} compact key={badge.code} />
                         ))}
@@ -584,18 +578,18 @@ export default function Leaderboard() {
                 ))}
               </ul>
 
-              <div className="mt-4 rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <Card className="nx-panel--flush mt-4">
                 <Pagination
                   loading={loading}
                   meta={meta}
                   onPageChange={(page) => updateFilters({ page }, { resetPage: false })}
                   page={filters.page}
                 />
-              </div>
+              </Card>
             </>
           )}
         </section>
       )}
-    </div>
+    </PageContainer>
   )
 }

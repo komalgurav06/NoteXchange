@@ -201,24 +201,24 @@ export default function Dashboard() {
 
   return (
     <div>
-      <section className="relative overflow-hidden rounded-3xl bg-slate-950 p-6 text-white shadow-xl sm:p-8 lg:p-10">
+      <section className="nx-dashboard-hero relative overflow-hidden rounded-hero p-6 shadow-panel sm:p-8 lg:p-10">
         <div
           aria-hidden="true"
-          className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-indigo-500/30 blur-3xl"
+          className="absolute inset-x-0 top-0 h-1 bg-accent-500"
         />
         <div
           aria-hidden="true"
-          className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl"
+          className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-accent-300/30"
         />
 
         <div className="relative">
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-200">
+          <p className="text-sm font-semibold uppercase tracking-wider text-accent-100 dark:text-accent-300">
             {isAdmin ? 'Administrator' : 'Approved student'}
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
             Welcome, {user?.name}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-on-dark/80">
             Find exam-ready notes, share your own material, and keep everything organised
             by subject.
           </p>
@@ -228,7 +228,7 @@ export default function Dashboard() {
               Browse notes
             </Link>
             <Link
-              className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#123f55]"
               to="/notes/new"
             >
               Upload a PDF
@@ -237,7 +237,7 @@ export default function Dashboard() {
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-dark/70">
                 Department
               </p>
               <p className="mt-1.5 text-sm font-semibold text-white">
@@ -245,7 +245,7 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-dark/70">
                 Semester
               </p>
               <p className="mt-1.5 text-sm font-semibold text-white">
@@ -256,16 +256,17 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section aria-labelledby="my-points" className="mt-6">
+      <div className="mt-6 grid gap-8 xl:grid-cols-12">
+        <section aria-labelledby="my-points" className="xl:col-span-4 xl:row-start-1">
         <Link
-          className="flex flex-col gap-4 rounded-3xl border border-indigo-200 bg-indigo-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-4 rounded-3xl border border-brand-200 bg-brand-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:flex-row sm:items-center sm:justify-between"
           to="/my-progress"
         >
           <div>
-            <h2 className="text-lg font-bold text-slate-950" id="my-points">
+            <h2 className="text-lg font-bold text-fg" id="my-points">
               My points
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-fg-secondary">
               {myProgressError
                 ? myProgressError
                 : `College rank ${
@@ -277,14 +278,14 @@ export default function Dashboard() {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <p className="text-3xl font-bold text-slate-950">
+              <p className="text-3xl font-bold text-fg">
                 {formatNumber(myProgress?.points_total ?? 0)}
               </p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
                 Points
               </p>
             </div>
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-indigo-600 ring-1 ring-indigo-200">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-card text-brand-600 ring-1 ring-brand-200">
               <svg
                 aria-hidden="true"
                 className="h-5 w-5"
@@ -302,18 +303,18 @@ export default function Dashboard() {
         </Link>
       </section>
 
-      <section aria-labelledby="quick-actions" className="mt-8">
-        <h2 className="text-lg font-bold text-slate-950" id="quick-actions">
+        <section aria-labelledby="quick-actions" className="xl:col-span-8 xl:row-start-1">
+        <h2 className="text-lg font-bold text-fg" id="quick-actions">
           Quick actions
         </h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {quickActions.map((action) => (
             <Link
-              className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+              className="group rounded-3xl border border-line bg-surface-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
               key={action.to}
               to={action.to}
             >
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                 <svg
                   aria-hidden="true"
                   className="h-5 w-5"
@@ -327,22 +328,22 @@ export default function Dashboard() {
                   {action.icon}
                 </svg>
               </span>
-              <h3 className="mt-4 text-base font-bold text-slate-950 group-hover:text-indigo-700">
+              <h3 className="mt-4 text-base font-bold text-fg group-hover:text-brand-700">
                 {action.label}
               </h3>
-              <p className="mt-1 text-sm leading-6 text-slate-600">{action.description}</p>
+              <p className="mt-1 text-sm leading-6 text-fg-secondary">{action.description}</p>
             </Link>
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="top-contributors" className="mt-8">
+        <section aria-labelledby="top-contributors" className="xl:col-span-4 xl:row-start-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-slate-950" id="top-contributors">
+            <h2 className="text-lg font-bold text-fg" id="top-contributors">
               Top 5 contributors
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-fg-secondary">
               The college leaders from all-time points.
             </p>
           </div>
@@ -361,35 +362,35 @@ export default function Dashboard() {
           <div aria-hidden="true" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {Array.from({ length: 5 }, (_, index) => (
               <div
-                className="h-24 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                className="h-24 animate-pulse rounded-2xl border border-line bg-surface-card"
                 key={index}
               />
             ))}
           </div>
         ) : !topContributorsError && topContributors.length === 0 ? (
-          <div className="mt-4 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-            <p className="text-sm text-slate-600">No contributors are ranked yet.</p>
+          <div className="mt-4 rounded-3xl border border-dashed border-line-strong bg-surface-card px-6 py-10 text-center">
+            <p className="text-sm text-fg-secondary">No contributors are ranked yet.</p>
           </div>
         ) : (
           !topContributorsError && (
             <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {topContributors.map((entry) => (
                 <li
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="rounded-2xl border border-line bg-surface-card p-4 shadow-sm"
                   key={entry.user?.id ?? entry.rank}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-amber-100 text-xs font-bold text-amber-700">
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-warning-soft text-xs font-bold text-warning">
                       #{entry.rank}
                     </span>
-                    <span className="text-sm font-bold text-slate-950">
+                    <span className="text-sm font-bold text-fg">
                       {formatNumber(entry.points)}
                     </span>
                   </div>
-                  <p className="mt-3 truncate text-sm font-semibold text-slate-900">
+                  <p className="mt-3 truncate text-sm font-semibold text-fg">
                     {entry.user?.name || 'Unknown student'}
                   </p>
-                  <p className="text-xs text-slate-500">points</p>
+                  <p className="text-xs text-fg-muted">points</p>
                 </li>
               ))}
             </ol>
@@ -397,13 +398,13 @@ export default function Dashboard() {
         )}
       </section>
 
-      <section aria-labelledby="popular-requests" className="mt-8">
+        <section aria-labelledby="popular-requests" className="xl:col-span-8 xl:row-start-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-slate-950" id="popular-requests">
+            <h2 className="text-lg font-bold text-fg" id="popular-requests">
               Popular requests
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-fg-secondary">
               The most upvoted open requests right now.
             </p>
           </div>
@@ -432,9 +433,9 @@ export default function Dashboard() {
             ))}
           </div>
         ) : !requestsError && requests.length === 0 ? (
-          <div className="mt-4 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-            <h3 className="text-lg font-bold text-slate-950">No open requests yet</h3>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
+          <div className="mt-4 rounded-3xl border border-dashed border-line-strong bg-surface-card px-6 py-12 text-center">
+            <h3 className="text-lg font-bold text-fg">No open requests yet</h3>
+            <p className="mx-auto mt-1 max-w-md text-sm text-fg-secondary">
               Ask your classmates for the notes you need.
             </p>
             <Link className={`${primaryButtonClass} mt-5`} to="/requests">
@@ -463,13 +464,13 @@ export default function Dashboard() {
         )}
       </section>
 
-      <section aria-labelledby="latest-notes" className="mt-8">
+        <section aria-labelledby="latest-notes" className="xl:col-span-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-slate-950" id="latest-notes">
+            <h2 className="text-lg font-bold text-fg" id="latest-notes">
               Latest notes
             </h2>
-            <p className="mt-1 text-sm text-slate-600">Fresh material from your peers.</p>
+            <p className="mt-1 text-sm text-fg-secondary">Fresh material from your peers.</p>
           </div>
           <Link
             className={secondaryButtonClass}
@@ -499,9 +500,9 @@ export default function Dashboard() {
             ))}
           </div>
         ) : !error && latestNotes.length === 0 ? (
-          <div className="mt-4 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-            <h3 className="text-lg font-bold text-slate-950">No notes yet</h3>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
+          <div className="mt-4 rounded-3xl border border-dashed border-line-strong bg-surface-card px-6 py-12 text-center">
+            <h3 className="text-lg font-bold text-fg">No notes yet</h3>
+            <p className="mx-auto mt-1 max-w-md text-sm text-fg-secondary">
               Be the first to share notes with your classmates.
             </p>
             <Link className={`${primaryButtonClass} mt-5`} to="/notes/new">
@@ -517,7 +518,8 @@ export default function Dashboard() {
             </div>
           )
         )}
-      </section>
+        </section>
+      </div>
     </div>
   )
 }

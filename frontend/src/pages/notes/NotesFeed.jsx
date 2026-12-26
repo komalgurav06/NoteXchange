@@ -311,13 +311,13 @@ export default function NotesFeed() {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">
             Notes library
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-fg">
             Find exam-ready notes
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-fg-secondary">
             Search by title, subject or tag, then filter by department, semester,
             subject and material type.
           </p>
@@ -328,10 +328,12 @@ export default function NotesFeed() {
         </Link>
       </div>
 
-      <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside className="lg:sticky lg:top-20 lg:self-start">
+          <section className="nx-card p-4 sm:p-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           <div className="xl:col-span-2">
-            <label className="block text-sm font-semibold text-slate-800" htmlFor="note-search">
+            <label className="block text-sm font-semibold text-fg" htmlFor="note-search">
               Search notes
             </label>
             <input
@@ -347,7 +349,7 @@ export default function NotesFeed() {
 
           <div>
             <label
-              className="block text-sm font-semibold text-slate-800"
+              className="block text-sm font-semibold text-fg"
               htmlFor="filter-department"
             >
               Department
@@ -376,7 +378,7 @@ export default function NotesFeed() {
 
           <div>
             <label
-              className="block text-sm font-semibold text-slate-800"
+              className="block text-sm font-semibold text-fg"
               htmlFor="filter-semester"
             >
               Semester
@@ -406,7 +408,7 @@ export default function NotesFeed() {
 
           <div>
             <label
-              className="block text-sm font-semibold text-slate-800"
+              className="block text-sm font-semibold text-fg"
               htmlFor="filter-subject"
             >
               Subject
@@ -437,7 +439,7 @@ export default function NotesFeed() {
 
           <div>
             <label
-              className="block text-sm font-semibold text-slate-800"
+              className="block text-sm font-semibold text-fg"
               htmlFor="filter-material"
             >
               Material type
@@ -460,7 +462,7 @@ export default function NotesFeed() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-800" htmlFor="filter-sort">
+            <label className="block text-sm font-semibold text-fg" htmlFor="filter-sort">
               Sort by
             </label>
             <select
@@ -488,12 +490,12 @@ export default function NotesFeed() {
         )}
 
         {chips.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
             {chips.map((chip) => (
               <FilterChip key={chip.key} label={chip.label} onRemove={chip.onRemove} />
             ))}
             <button
-              className="rounded-full px-2.5 py-1 text-xs font-semibold text-slate-500 underline-offset-4 transition hover:text-slate-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              className="rounded-full px-2.5 py-1 text-xs font-semibold text-fg-muted underline-offset-4 transition hover:text-fg hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               onClick={clearAll}
               type="button"
             >
@@ -501,15 +503,16 @@ export default function NotesFeed() {
             </button>
           </div>
         )}
-      </section>
+          </section>
+        </aside>
 
-      <section aria-live="polite" className="mt-6">
+        <section aria-live="polite">
         {loading && (
           <>
             <p className="sr-only" role="status">
               Loading notes...
             </p>
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="nx-notes-grid">
               {[0, 1, 2, 3, 4, 5].map((item) => (
                 <NoteSkeleton key={item} />
               ))}
@@ -518,10 +521,10 @@ export default function NotesFeed() {
         )}
 
         {!loading && error && (
-          <div className="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center" role="alert">
-            <p className="text-sm font-medium text-rose-800">{error}</p>
+          <div className="rounded-3xl border border-danger-soft bg-danger-soft p-8 text-center" role="alert">
+            <p className="text-sm font-medium text-danger">{error}</p>
             <button
-              className="mt-4 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+              className="mt-4 rounded-xl border border-danger bg-surface-card px-4 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
               onClick={() => setReloadKey((value) => value + 1)}
               type="button"
             >
@@ -531,8 +534,8 @@ export default function NotesFeed() {
         )}
 
         {!loading && !error && notes.length === 0 && (
-          <div className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-indigo-600">
+          <div className="rounded-3xl border border-line bg-surface-card px-6 py-16 text-center shadow-sm">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600">
               <svg
                 aria-hidden="true"
                 className="h-7 w-7"
@@ -547,14 +550,14 @@ export default function NotesFeed() {
                 <path d="m20 20-3.5-3.5" />
               </svg>
             </span>
-            <h2 className="mt-4 text-lg font-bold text-slate-950">No notes found</h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
+            <h2 className="mt-4 text-lg font-bold text-fg">No notes found</h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-fg-secondary">
               Try removing a filter or searching for a different subject.
             </p>
-            <p className="mt-5 text-sm font-semibold text-slate-700">
+            <p className="mt-5 text-sm font-semibold text-fg">
               Can't find what you need?{' '}
               <Link
-                className="font-semibold text-indigo-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                className="font-semibold text-brand-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 to={requestSearch}
               >
                 Request these notes
@@ -562,7 +565,7 @@ export default function NotesFeed() {
             </p>
             {chips.length > 0 && (
               <button
-                className="mt-5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                className="mt-5 rounded-xl border border-line-strong bg-surface-card px-4 py-2.5 text-sm font-semibold text-fg transition hover:bg-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 onClick={clearAll}
                 type="button"
               >
@@ -574,12 +577,12 @@ export default function NotesFeed() {
 
         {!loading && !error && notes.length > 0 && (
           <>
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="nx-notes-grid">
               {notes.map((note) => (
                 <NoteCard key={note.id} note={note} />
               ))}
             </div>
-            <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-surface-card shadow-sm">
               <Pagination
                 loading={loading}
                 meta={meta}
@@ -594,7 +597,8 @@ export default function NotesFeed() {
             </div>
           </>
         )}
-      </section>
+        </section>
+      </div>
     </div>
   )
 }

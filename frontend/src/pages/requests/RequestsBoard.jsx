@@ -14,6 +14,7 @@ import Pagination from '../../components/Pagination'
 import CreateRequestDialog from '../../components/requests/CreateRequestDialog'
 import RequestCard from '../../components/requests/RequestCard'
 import RequestSkeleton from '../../components/requests/RequestSkeleton'
+import { Card, EmptyState, PageHeader } from '../../components/ui'
 import { messageForError } from '../../utils/errors'
 import { departmentLabel } from '../../utils/format'
 import { isObjectId, parsePage } from '../../utils/notes'
@@ -23,7 +24,13 @@ import {
   REQUEST_SORT_OPTIONS,
   REQUEST_STATUS_OPTIONS,
 } from '../../utils/requests'
-import { fieldClass, primaryButtonClass } from '../../utils/styles'
+import {
+  fieldClass,
+  filterChipClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+  textButtonClass,
+} from '../../utils/styles'
 
 const EMPTY_META = { current_page: 1, last_page: 1, per_page: 20, total: 0 }
 const VIEWS = ['all', 'mine', 'upvoted']
@@ -308,44 +315,35 @@ export default function RequestsBoard() {
   }
 
   return (
-    <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-            Notes request board
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-            Ask for the notes you need
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Browse open requests, upvote the ones you need too, or submit a new request.
-          </p>
-        </div>
-        <button
-          className={primaryButtonClass}
-          onClick={() => setCreateOpen(true)}
-          type="button"
-        >
-          Request notes
-        </button>
-      </div>
+    <div className="w-full min-w-0">
+      <PageHeader
+        actions={
+          <button
+            className={primaryButtonClass}
+            onClick={() => setCreateOpen(true)}
+            type="button"
+          >
+            Request notes
+          </button>
+        }
+        compact
+        description="Browse open requests, upvote the ones you need too, or submit a new request."
+        eyebrow="Notes request board"
+        title="Ask for the notes you need"
+      />
 
       {location.state?.notice && (
-        <div className="mt-5">
-          <Alert variant="success">{location.state.notice}</Alert>
-        </div>
+        <Alert className="mt-5" variant="success">
+          {location.state.notice}
+        </Alert>
       )}
 
-      <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-wrap gap-2" aria-label="Request list scope">
+      <Card className="mt-6 p-4 sm:p-5">
+        <div className="nx-toolbar" aria-label="Request list scope">
           {VIEWS.map((view) => (
             <button
               aria-pressed={filters.view === view}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                filters.view === view
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              className={filterChipClass(filters.view === view)}
               key={view}
               onClick={() => updateFilters({ view: view === 'all' ? null : view })}
               type="button"
@@ -355,16 +353,13 @@ export default function RequestsBoard() {
           ))}
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-          <div>
-            <label
-              className="block text-sm font-semibold text-slate-800"
-              htmlFor="request-filter-department"
-            >
+        <div className="nx-form-grid mt-5">
+          <div className="nx-field">
+            <label className="nx-label" htmlFor="request-filter-department">
               Department
             </label>
             <select
-              className={`mt-1.5 ${fieldClass(false)}`}
+              className={fieldClass(false)}
               disabled={departmentsLoading}
               id="request-filter-department"
               onChange={(event) =>
@@ -387,15 +382,12 @@ export default function RequestsBoard() {
             </select>
           </div>
 
-          <div>
-            <label
-              className="block text-sm font-semibold text-slate-800"
-              htmlFor="request-filter-semester"
-            >
+          <div className="nx-field">
+            <label className="nx-label" htmlFor="request-filter-semester">
               Semester
             </label>
             <select
-              className={`mt-1.5 ${fieldClass(false)}`}
+              className={fieldClass(false)}
               disabled={!filters.department_id}
               id="request-filter-semester"
               onChange={(event) =>
@@ -417,15 +409,12 @@ export default function RequestsBoard() {
             </select>
           </div>
 
-          <div>
-            <label
-              className="block text-sm font-semibold text-slate-800"
-              htmlFor="request-filter-subject"
-            >
+          <div className="nx-field">
+            <label className="nx-label" htmlFor="request-filter-subject">
               Subject
             </label>
             <select
-              className={`mt-1.5 ${fieldClass(false)}`}
+              className={fieldClass(false)}
               disabled={!filters.department_id || !filters.semester_id || subjectsLoading}
               id="request-filter-subject"
               onChange={(event) =>
@@ -448,15 +437,12 @@ export default function RequestsBoard() {
             </select>
           </div>
 
-          <div>
-            <label
-              className="block text-sm font-semibold text-slate-800"
-              htmlFor="request-filter-status"
-            >
+          <div className="nx-field">
+            <label className="nx-label" htmlFor="request-filter-status">
               Status
             </label>
             <select
-              className={`mt-1.5 ${fieldClass(false)}`}
+              className={fieldClass(false)}
               id="request-filter-status"
               onChange={(event) =>
                 updateFilters({ status: event.target.value === 'open' ? null : event.target.value })
@@ -471,15 +457,12 @@ export default function RequestsBoard() {
             </select>
           </div>
 
-          <div>
-            <label
-              className="block text-sm font-semibold text-slate-800"
-              htmlFor="request-filter-sort"
-            >
+          <div className="nx-field">
+            <label className="nx-label" htmlFor="request-filter-sort">
               Sort by
             </label>
             <select
-              className={`mt-1.5 ${fieldClass(false)}`}
+              className={fieldClass(false)}
               id="request-filter-sort"
               onChange={(event) =>
                 updateFilters({
@@ -497,24 +480,20 @@ export default function RequestsBoard() {
           </div>
         </div>
 
-        {subjectsError && (
-          <div className="mt-4">
-            <Alert variant="warning">{subjectsError}</Alert>
-          </div>
-        )}
+        {subjectsError && <Alert className="mt-4" variant="warning">{subjectsError}</Alert>}
         {departmentsError && (
-          <div className="mt-4">
-            <Alert variant="warning">{departmentsError}</Alert>
-          </div>
+          <Alert className="mt-4" variant="warning">
+            {departmentsError}
+          </Alert>
         )}
 
         {chips.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
             {chips.map((chip) => (
               <FilterChip key={chip.key} label={chip.label} onRemove={chip.onRemove} />
             ))}
             <button
-              className="rounded-full px-2.5 py-1 text-xs font-semibold text-slate-500 underline-offset-4 transition hover:text-slate-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              className={`${textButtonClass} rounded-full`}
               onClick={clearAll}
               type="button"
             >
@@ -522,7 +501,7 @@ export default function RequestsBoard() {
             </button>
           </div>
         )}
-      </section>
+      </Card>
 
       <section aria-live="polite" className="mt-6">
         {loading && (
@@ -539,10 +518,10 @@ export default function RequestsBoard() {
         )}
 
         {!loading && error && (
-          <div className="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center" role="alert">
-            <p className="text-sm font-medium text-rose-800">{error}</p>
+          <div className="nx-panel mt-6 border-danger bg-danger-soft p-8 text-center" role="alert">
+            <p className="text-sm font-medium text-danger">{error}</p>
             <button
-              className="mt-4 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+              className={`${secondaryButtonClass} mt-4`}
               onClick={() => setReloadKey((value) => value + 1)}
               type="button"
             >
@@ -552,18 +531,19 @@ export default function RequestsBoard() {
         )}
 
         {!loading && !error && requests.length === 0 && (
-          <div className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-            <h2 className="text-lg font-bold text-slate-950">
-              No requests yet. Be the first to request notes.
-            </h2>
-            <button
-              className={`${primaryButtonClass} mt-5`}
-              onClick={() => setCreateOpen(true)}
-              type="button"
-            >
-              Request notes
-            </button>
-          </div>
+          <EmptyState
+            actions={
+              <button
+                className={primaryButtonClass}
+                onClick={() => setCreateOpen(true)}
+                type="button"
+              >
+                Request notes
+              </button>
+            }
+            className="mt-6"
+            title="No requests yet. Be the first to request notes."
+          />
         )}
 
         {!loading && !error && requests.length > 0 && (
@@ -578,7 +558,7 @@ export default function RequestsBoard() {
                 />
               ))}
             </div>
-            <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="nx-panel nx-panel--flush mt-6">
               <Pagination
                 loading={loading}
                 meta={meta}
